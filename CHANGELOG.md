@@ -1,5 +1,12 @@
 # Changelog
 
+## Ongoing
+
+- The weekly schedules in the gateway data now list switch points per day, from `monday` to `sunday`, in place of time slots. Each switch point has a time (`at`) and a preset or a setpoint, or on a cooling system a heating and a cooling setpoint. A schedule also says whether it can be written (`writable`).
+- Replace `set_schedule` with `set_schedule_days`, which changes only the days it is given and keeps the others. Called with only a name, it renames the schedule.
+- `create_schedule` now takes the switch points per day. A switch point you write holds a preset or a setpoint, and heating and cooling setpoints already on the gateway are kept.
+- A schedule write is refused with `InvalidScheduleError` when the switch points are not valid, and with `ScheduleNotWritableError` when the schedule on the gateway holds something a rewrite would lose. Both carry a `reason`.
+
 ## v1.18.0
 
 - Fix switching a schedule on or off sending the schedule's settings to another rule that shares its name, such as a preset rule. A name that belongs only to another rule is now refused. This affected both current and legacy gateways.

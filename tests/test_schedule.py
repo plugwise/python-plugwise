@@ -1,0 +1,106 @@
+"""Test the conversion between gateway time slots and switch points per day."""
+
+import copy
+from pathlib import Path
+import pickle
+
+from plugwise.constants import SCHEDULE_TAG
+from plugwise.exceptions import InvalidScheduleError, ScheduleNotWritableError
+from plugwise.helper import rule_slots
+from plugwise.schedule import merge_days, not_writable_reason, schedule_days
+import pytest
+
+from defusedxml import ElementTree as etree
+
+USERDATA = Path(__file__).parent.parent / "userdata"
+OVERLAPPING = [
+    {"start": "tu 10:00", "end": "mo 10:00", "setpoint": 16.0},
+    {"start": "mo 10:00", "end": "we 10:00", "setpoint": 15.0},
+]
+
+
+def _userdata_schedules():
+    """Return the time slots of every schedule rule in the captured gateway data."""
+    schedules = []
+    for path in sorted(USERDATA.glob("*/core.domain_objects.xml")):
+        tree = etree.parse(path).getroot()
+        for rule in tree.findall("rule"):
+            if rule.find(f'template[@tag="{SCHEDULE_TAG}"]') is not None:
+                schedules.append(rule_slots(rule))
+    return schedules
+
+
+def test_round_trip_userdata_schedules():
+    """Test that rewriting every captured schedule keeps its days and stays writable."""
+    schedules = [
+        slots
+        for slots in _userdata_schedules()
+        if not_writable_reason(slots) is None and len(slots) > 1
+    ]
+    assert schedules
+    for slots in schedules:
+        rewritten = merge_days(slots, {})
+        assert schedule_days(rewritten) == schedule_days(slots)
+        assert not_writable_reason(rewritten) is None
+
+
+def test_overlapping_slots_become_switch_points():
+    """Test that each slot runs until the next start, whatever its end."""
+    days = schedule_days(OVERLAPPING)
+    assert days["monday"] == [{"at": "10:00", "setpoint": 15.0}]
+    assert days["tuesday"] == [{"at": "10:00", "setpoint": 16.0}]
+    assert not_writable_reason(OVERLAPPING) is None
+
+    slots = merge_days(OVERLAPPING, {"friday": [{"at": "08:00", "preset": "home"}]})
+    assert [(slot["start"], slot["end"]) for slot in slots] == [
+        ("mo 10:00", "tu 10:00"),
+        ("tu 10:00", "fr 08:00"),
+        ("fr 08:00", "mo 10:00"),
+    ]
+
+
+def test_merge_replaces_only_the_given_days():
+    """Test that a change to one day keeps the others, also when emptying a day."""
+    week = [*OVERLAPPING, {"start": "we 18:00", "end": "mo 10:00", "preset": "away"}]
+    slots = merge_days(week, {"tuesday": []})
+    assert slots == [
+        {"start": "mo 10:00", "end": "we 18:00", "setpoint": 15.0},
+        {"start": "we 18:00", "end": "mo 10:00", "preset": "away"},
+    ]
+
+
+def test_heating_and_cooling_setpoints_are_kept():
+    """Test that a rewrite keeps the heating and cooling setpoints of other days."""
+    slots = [
+        {"start": "mo 07:00", "end": "sa 23:00", "preset": "home"},
+        {
+            "start": "sa 23:00",
+            "end": "mo 07:00",
+            "heating_setpoint": 18.5,
+            "cooling_setpoint": 23.5,
+        },
+    ]
+    assert not_writable_reason(slots) is None
+    rewritten = merge_days(slots, {"monday": [{"at": "08:00", "preset": "away"}]})
+    assert rewritten[-1] == {
+        "start": "sa 23:00",
+        "end": "mo 08:00",
+        "heating_setpoint": 18.5,
+        "cooling_setpoint": 23.5,
+    }
+
+
+def test_schedule_errors_can_be_copied():
+    """Test that a schedule error survives a copy and a pickle with its reason."""
+    for error in (
+        InvalidScheduleError("too_few_points"),
+        ScheduleNotWritableError("gap"),
+    ):
+        for copied in (copy.copy(error), pickle.loads(pickle.dumps(error))):
+            assert copied.reason == error.reason
+            assert str(copied) == str(error)
+        assert "at least two switch points" in str(
+            InvalidScheduleError("too_few_points")
+        )
+    with pytest.raises(InvalidScheduleError):
+        merge_days([], {"monday": [{"at": "07:00", "preset": "home"}]})
