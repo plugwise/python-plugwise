@@ -1026,56 +1026,75 @@ class TestPlugwise:  # pylint: disable=attribute-defined-outside-init
     @staticmethod
     async def tinker_schedule_write(api, rule_id, other_rule_id, unhappy=False):
         """Edit, create and delete schedules, then try writes that must fail."""
-        slots = [
-            {"start": "mo 07:00", "end": "mo 22:00", "preset": "home"},
-            {"start": "mo 22:00", "end": "mo 07:00", "setpoint": 16.5},
+        home = {"at": "07:00", "preset": "home"}
+        night = {"at": "22:00", "setpoint": 16.5}
+        days = {"monday": [home, night]}
+
+        def monday(*points):
+            """Return a week with only these switch points on Monday."""
+            return {"monday": [home, *points]}
+
+        invalid = {
+            "unknown_day": {"maandag": [home, night]},
+            "invalid_time": monday({"at": "7:00", "preset": "away"}),
+            "duplicate_time": monday({"at": "07:00", "preset": "away"}),
+            "preset_or_setpoint": monday({"at": "08:00"}),
+            "unknown_preset": monday({"at": "08:00", "preset": "eco"}),
+            "setpoint_range": monday({"at": "08:00", "setpoint": 31.0}),
+            "too_few_points": {"monday": [home]},
+        }
+        more_invalid = [
+            monday({"at": "07:00:00", "preset": "away"}),
+            monday({"at": "08:00", "preset": "away", "setpoint": 18.0}),
+            monday({"at": "08:00", "preset": "away", "presence": "true"}),
+            monday({"at": "08:00", "setpoint": "warm"}),
+            monday({"at": "08:00", "setpoint": True}),
+            monday("not a point"),
+            {"monday": None},
+            ["monday"],
+            {},
         ]
-        bad_slot = [{"start": "xx 07:00", "end": "mo 22:00"}]
-        too_warm = [{"start": "mo 07:00", "end": "mo 22:00", "heating_setpoint": 31}]
-        warm_text = [{"start": "mo 07:00", "end": "mo 22:00", "setpoint": "warm"}]
-        odd_key = [{"start": "mo 07:00", "end": "mo 22:00", "odd key": "x"}]
-        no_value = [{"start": "mo 07:00", "end": "mo 22:00", "setpoint": None}]
-        no_setting = [{"start": "mo 07:00", "end": "mo 22:00"}]
-        inverted = [
-            {
-                "start": "mo 07:00",
-                "end": "mo 22:00",
-                "heating_setpoint": 24,
-                "cooling_setpoint": 20,
-            }
-        ]
+        for reason, week in invalid.items():
+            with pytest.raises(pw_exceptions.InvalidScheduleError) as err:
+                await api.create_schedule("Invalid", week)
+            assert err.value.reason == reason
+        for week in more_invalid:
+            with pytest.raises(pw_exceptions.InvalidScheduleError):
+                await api.create_schedule("Invalid", week)
+        # Emptying every other day leaves a single switch point in the week
+        lonely = {day: [] for day in pw_constants.SCHEDULE_WEEKDAYS} | {
+            "monday": [home]
+        }
+        with pytest.raises(pw_exceptions.InvalidScheduleError) as err:
+            await api.set_schedule_days(rule_id, lonely)
+        assert err.value.reason == "too_few_points"
+
+        # A fourth item marks a write that reads the gateway before it can refuse
         writes = [
-            (api.set_schedule, (rule_id, slots, "Renamed"), True),
-            (api.set_schedule, ("no_such_rule", slots), False),
-            (api.set_schedule, (other_rule_id, slots), False),
-            (api.create_schedule, ("Bad", bad_slot), False),
-            (api.create_schedule, ("Too warm", too_warm), False),
-            (api.create_schedule, ("Not a number", warm_text), False),
-            (api.create_schedule, ("Odd key", odd_key), False),
-            (api.create_schedule, ("Bad ]]> name", slots), False),
-            (api.create_schedule, ('Kid"s room', slots), True),
-            (api.create_schedule, ("off", slots), False),
-            (api.create_schedule, ("None", slots), False),
-            (api.create_schedule, ("Badkamer", slots), False),
-            (api.create_schedule, ("Thermostat presets", slots), False),
-            (api.create_schedule, ("", slots), False),
-            (api.create_schedule, ("No value", no_value), False),
-            (api.create_schedule, ("No setting", no_setting), False),
-            (api.create_schedule, ("Inverted", inverted), False),
-            (api.create_schedule, ("Empty", []), False),
-            (api.set_schedule, ('bad"id', slots), False),
-            (api.create_schedule, ("New", slots), True),
+            (api.set_schedule_days, (rule_id, days, "Renamed"), True, True),
+            (api.set_schedule_days, ("no_such_rule", days), False),
+            (api.set_schedule_days, (other_rule_id, days), False, True),
+            (api.create_schedule, ("Bad ]]> name", days), False),
+            (api.create_schedule, ('Kid"s room', days), True),
+            (api.create_schedule, ("off", days), False),
+            (api.create_schedule, ("None", days), False),
+            (api.create_schedule, ("Badkamer", days), False),
+            (api.create_schedule, ("Thermostat presets", days), False),
+            (api.create_schedule, ("", days), False),
+            (api.set_schedule_days, ('bad"id', days), False),
+            (api.create_schedule, ("New", days), True),
             (api.delete_schedule, (rule_id,), True),
         ]
         passed = True
-        for call, args, should_work in writes:
+        for call, args, should_work, *reads in writes:
+            reads_first = bool(reads)
             try:
                 await call(*args)
                 passed &= should_work
             except pw_exceptions.PlugwiseError:
                 passed &= not should_work
             except pw_exceptions.ConnectionFailedError:
-                passed &= unhappy and should_work
+                passed &= unhappy and (should_work or reads_first)
         _LOGGER.info("  + schedule writes behaved as intended: %s", passed)
         return passed
 

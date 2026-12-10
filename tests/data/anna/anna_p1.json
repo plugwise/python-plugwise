@@ -131,7 +131,16 @@
         "zones": [
           "5b13651d79c4454684fd268850b1bff8"
         ],
-        "slots": []
+        "days": {
+          "monday": [],
+          "tuesday": [],
+          "wednesday": [],
+          "thursday": [],
+          "friday": [],
+          "saturday": [],
+          "sunday": []
+        },
+        "writable": true
       }
     }
   },
