@@ -84,171 +84,169 @@
     "schedules": {
       "09314e39f2bd416a889cc6b65b9c0209": {
         "active": true,
+        "days": {
+          "friday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            }
+          ],
+          "monday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            },
+            {
+              "at": "10:15",
+              "preset": "away"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [],
+          "sunday": [
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ]
+        },
         "name": "Opstaan weekdag",
-        "slots": [
-          {
-            "end": "mo 10:15",
-            "preset": "home",
-            "start": "mo 07:00"
-          },
-          {
-            "end": "mo 22:30",
-            "preset": "away",
-            "start": "mo 10:15"
-          },
-          {
-            "end": "tu 07:00",
-            "preset": "asleep",
-            "start": "mo 22:30"
-          },
-          {
-            "end": "tu 22:30",
-            "preset": "home",
-            "start": "tu 07:00"
-          },
-          {
-            "end": "we 07:00",
-            "preset": "asleep",
-            "start": "tu 22:30"
-          },
-          {
-            "end": "we 22:30",
-            "preset": "home",
-            "start": "we 07:00"
-          },
-          {
-            "end": "th 07:00",
-            "preset": "asleep",
-            "start": "we 22:30"
-          },
-          {
-            "end": "th 22:30",
-            "preset": "home",
-            "start": "th 07:00"
-          },
-          {
-            "end": "fr 07:00",
-            "preset": "asleep",
-            "start": "th 22:30"
-          },
-          {
-            "end": "su 22:30",
-            "preset": "home",
-            "start": "fr 07:00"
-          },
-          {
-            "end": "mo 07:00",
-            "preset": "asleep",
-            "start": "su 22:30"
-          }
-        ],
+        "writable": true,
         "zones": []
       },
       "4fed3d61217a408bbee54d56595cd379": {
         "active": true,
+        "days": {
+          "friday": [
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "17:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:30",
+              "preset": "asleep"
+            }
+          ],
+          "monday": [
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "17:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "08:30",
+              "preset": "away"
+            },
+            {
+              "at": "16:30",
+              "preset": "home"
+            },
+            {
+              "at": "23:30",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "09:00",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "17:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "17:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "17:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ]
+        },
         "name": "Werkdag schema",
-        "slots": [
-          {
-            "end": "mo 17:15",
-            "preset": "away",
-            "start": "mo 08:00"
-          },
-          {
-            "end": "mo 23:00",
-            "preset": "home",
-            "start": "mo 17:15"
-          },
-          {
-            "end": "tu 08:00",
-            "preset": "asleep",
-            "start": "mo 23:00"
-          },
-          {
-            "end": "tu 17:15",
-            "preset": "away",
-            "start": "tu 08:00"
-          },
-          {
-            "end": "tu 23:00",
-            "preset": "home",
-            "start": "tu 17:15"
-          },
-          {
-            "end": "we 08:00",
-            "preset": "asleep",
-            "start": "tu 23:00"
-          },
-          {
-            "end": "we 17:15",
-            "preset": "away",
-            "start": "we 08:00"
-          },
-          {
-            "end": "we 23:00",
-            "preset": "home",
-            "start": "we 17:15"
-          },
-          {
-            "end": "th 08:00",
-            "preset": "asleep",
-            "start": "we 23:00"
-          },
-          {
-            "end": "th 17:15",
-            "preset": "away",
-            "start": "th 08:00"
-          },
-          {
-            "end": "th 23:00",
-            "preset": "home",
-            "start": "th 17:15"
-          },
-          {
-            "end": "fr 08:00",
-            "preset": "asleep",
-            "start": "th 23:00"
-          },
-          {
-            "end": "fr 17:15",
-            "preset": "away",
-            "start": "fr 08:00"
-          },
-          {
-            "end": "fr 23:30",
-            "preset": "home",
-            "start": "fr 17:15"
-          },
-          {
-            "end": "sa 08:30",
-            "preset": "asleep",
-            "start": "fr 23:30"
-          },
-          {
-            "end": "sa 16:30",
-            "preset": "away",
-            "start": "sa 08:30"
-          },
-          {
-            "end": "sa 23:30",
-            "preset": "home",
-            "start": "sa 16:30"
-          },
-          {
-            "end": "su 09:00",
-            "preset": "asleep",
-            "start": "sa 23:30"
-          },
-          {
-            "end": "su 23:00",
-            "preset": "home",
-            "start": "su 09:00"
-          },
-          {
-            "end": "mo 08:00",
-            "preset": "asleep",
-            "start": "su 23:00"
-          }
-        ],
+        "writable": true,
         "zones": [
           "fa5fa6b34f6b40a0972988b20e888ed4",
           "a562019b0b1f47a4bde8ebe3dbe3e8a9",
@@ -258,29 +256,35 @@
       },
       "cad46f09817f4fcf82de44d0a49cf73c": {
         "active": true,
+        "days": {
+          "friday": [],
+          "monday": [],
+          "saturday": [
+            {
+              "at": "08:30",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "08:30",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [],
+          "tuesday": [],
+          "wednesday": []
+        },
         "name": "Weekend",
-        "slots": [
-          {
-            "end": "sa 23:00",
-            "preset": "home",
-            "start": "sa 08:30"
-          },
-          {
-            "end": "su 08:30",
-            "preset": "asleep",
-            "start": "sa 23:00"
-          },
-          {
-            "end": "su 23:00",
-            "preset": "home",
-            "start": "su 08:30"
-          },
-          {
-            "end": "sa 08:30",
-            "preset": "asleep",
-            "start": "su 23:00"
-          }
-        ],
+        "writable": true,
         "zones": []
       }
     },

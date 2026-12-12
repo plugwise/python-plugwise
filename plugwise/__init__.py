@@ -22,7 +22,7 @@ from plugwise.constants import (
     STATUS,
     SYSTEM,
     GwEntityData,
-    ScheduleSlot,
+    SwitchPoint,
     ThermoLoc,
 )
 from plugwise.exceptions import (
@@ -391,19 +391,24 @@ class Smile(SmileComm):
                 f"Failed to set schedule state: {str(exc)}"
             ) from exc  # pragma no cover
 
-    async def set_schedule(
-        self, rule_id: str, slots: list[ScheduleSlot], name: str | None = None
+    async def set_schedule_days(
+        self,
+        rule_id: str,
+        days: dict[str, list[SwitchPoint]] | None = None,
+        name: str | None = None,
     ) -> None:
-        """Replace the time slots of a schedule, and rename it when a name is given."""
+        """Replace the switch points of the given days, and rename the schedule when a name is given."""
         try:
-            await self._smile_api.set_schedule(rule_id, slots, name=name)
+            await self._smile_api.set_schedule_days(rule_id, days, name=name)
         except ConnectionFailedError as exc:
             raise ConnectionFailedError(f"Failed to set schedule: {str(exc)}") from exc
 
-    async def create_schedule(self, name: str, slots: list[ScheduleSlot]) -> None:
+    async def create_schedule(
+        self, name: str, days: dict[str, list[SwitchPoint]]
+    ) -> None:
         """Create a schedule, active and attached to no zone."""
         try:
-            await self._smile_api.create_schedule(name, slots)
+            await self._smile_api.create_schedule(name, days)
         except ConnectionFailedError as exc:
             raise ConnectionFailedError(
                 f"Failed to create schedule: {str(exc)}"

@@ -37,10 +37,10 @@ class TestPlugwiseAnna(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         assert result
 
         # Legacy gateways refuse schedule writes
-        slots = [{"start": "mo 07:00", "end": "mo 22:00", "preset": "home"}]
+        days = {"monday": [{"at": "07:00", "preset": "home"}]}
         for call in (
-            api.set_schedule("rule", slots),
-            api.create_schedule("New", slots),
+            api.set_schedule_days("rule", days),
+            api.create_schedule("New", days),
             api.delete_schedule("rule"),
         ):
             with pytest.raises(pw_exceptions.PlugwiseError):

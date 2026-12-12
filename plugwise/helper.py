@@ -33,7 +33,6 @@ from plugwise.constants import (
     P1_MEASUREMENTS,
     POWER_WATT,
     RULE_LOCATOR,
-    SCHEDULE_DAYS,
     SCHEDULE_NUMBERS,
     SCHEDULE_PERIOD,
     SCHEDULE_TAG,
@@ -54,6 +53,7 @@ from plugwise.constants import (
     ThermoLoc,
     ToggleNameType,
 )
+from plugwise.schedule import not_writable_reason, schedule_days
 from plugwise.util import (
     check_model,
     collect_power_values,
@@ -95,14 +95,6 @@ def _own_rule_ids(rules: dict[str, dict[str, str]], loc_id: str) -> list[str]:
     return [rule_id for rule_id, data in rules.items() if data["location"] == loc_id]
 
 
-def _slot_order(slot: ScheduleSlot) -> tuple[int, str]:
-    """Return a sort key that orders slots by their start in the week, Monday first."""
-    start = slot.get("start")
-    if isinstance(start, str) and start[:2] in SCHEDULE_DAYS:
-        return SCHEDULE_DAYS.index(start[:2]), start[3:]
-    return len(SCHEDULE_DAYS), ""
-
-
 def _slot_settings(then: etree.Element) -> ScheduleSlot:
     """Return the settings of one schedule slot, from its <then> element."""
     settings: ScheduleSlot = {}
@@ -116,6 +108,11 @@ def _slot_settings(then: etree.Element) -> ScheduleSlot:
                     settings[key] = number
 
     return settings
+
+
+def rule_slots(rule: etree.Element) -> list[ScheduleSlot]:
+    """Return the time slots of a schedule rule."""
+    return [_schedule_slot(when) for when in rule.findall("directives/when")]
 
 
 def _schedule_slot(when: etree.Element) -> ScheduleSlot:
@@ -1156,7 +1153,7 @@ class SmileHelper(SmileCommon):
             if rule.find(locator) is None or rule.find("directives") is None:
                 continue
 
-            slots = [_schedule_slot(when) for when in rule.findall("directives/when")]
+            slots = rule_slots(rule)
             schedules[rule.get("id")] = {
                 "name": rule.findtext("name", ""),
                 "active": rule.findtext("active") == "true",
@@ -1164,7 +1161,8 @@ class SmileHelper(SmileCommon):
                     location.get("id")
                     for location in rule.findall("contexts/context/zone/location")
                 ],
-                "slots": sorted(slots, key=_slot_order),
+                "days": schedule_days(slots),
+                "writable": not_writable_reason(slots) is None,
             }
 
         return schedules

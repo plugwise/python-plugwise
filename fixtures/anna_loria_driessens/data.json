@@ -15,380 +15,370 @@
     "schedules": {
       "68640693f6a445a5993389c636a84435": {
         "active": true,
+        "days": {
+          "friday": [
+            {
+              "at": "10:45",
+              "preset": "away"
+            },
+            {
+              "at": "15:30",
+              "setpoint": 15.0
+            }
+          ],
+          "monday": [
+            {
+              "at": "10:45",
+              "preset": "away"
+            },
+            {
+              "at": "15:30",
+              "setpoint": 15.0
+            }
+          ],
+          "saturday": [
+            {
+              "at": "10:45",
+              "preset": "away"
+            },
+            {
+              "at": "15:30",
+              "setpoint": 15.0
+            }
+          ],
+          "sunday": [
+            {
+              "at": "10:45",
+              "preset": "away"
+            },
+            {
+              "at": "15:30",
+              "setpoint": 15.0
+            }
+          ],
+          "thursday": [
+            {
+              "at": "10:45",
+              "preset": "away"
+            },
+            {
+              "at": "15:30",
+              "setpoint": 15.0
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "10:45",
+              "preset": "away"
+            },
+            {
+              "at": "15:30",
+              "setpoint": 15.0
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "10:45",
+              "preset": "away"
+            },
+            {
+              "at": "15:30",
+              "setpoint": 15.0
+            }
+          ]
+        },
         "name": "VAKANTIE (winter)",
-        "slots": [
-          {
-            "end": "mo 15:30",
-            "preset": "away",
-            "start": "mo 10:45"
-          },
-          {
-            "end": "tu 10:45",
-            "setpoint": 15.0,
-            "start": "mo 15:30"
-          },
-          {
-            "end": "tu 15:30",
-            "preset": "away",
-            "start": "tu 10:45"
-          },
-          {
-            "end": "we 10:45",
-            "setpoint": 15.0,
-            "start": "tu 15:30"
-          },
-          {
-            "end": "we 15:30",
-            "preset": "away",
-            "start": "we 10:45"
-          },
-          {
-            "end": "th 10:45",
-            "setpoint": 15.0,
-            "start": "we 15:30"
-          },
-          {
-            "end": "th 15:30",
-            "preset": "away",
-            "start": "th 10:45"
-          },
-          {
-            "end": "fr 10:45",
-            "setpoint": 15.0,
-            "start": "th 15:30"
-          },
-          {
-            "end": "fr 15:30",
-            "preset": "away",
-            "start": "fr 10:45"
-          },
-          {
-            "end": "sa 10:45",
-            "setpoint": 15.0,
-            "start": "fr 15:30"
-          },
-          {
-            "end": "sa 15:30",
-            "preset": "away",
-            "start": "sa 10:45"
-          },
-          {
-            "end": "su 10:45",
-            "setpoint": 15.0,
-            "start": "sa 15:30"
-          },
-          {
-            "end": "su 15:30",
-            "preset": "away",
-            "start": "su 10:45"
-          },
-          {
-            "end": "mo 10:45",
-            "setpoint": 15.0,
-            "start": "su 15:30"
-          }
-        ],
+        "writable": true,
         "zones": []
       },
       "6cfc8d79f7164cd5b0e5d7a8e8d217c3": {
         "active": true,
+        "days": {
+          "friday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "20:00",
+              "preset": "asleep"
+            }
+          ],
+          "monday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "20:00",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "20:00",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "20:00",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "20:00",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "20:00",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "20:00",
+              "preset": "asleep"
+            }
+          ]
+        },
         "name": "KOELEN",
-        "slots": [
-          {
-            "end": "mo 20:00",
-            "preset": "home",
-            "start": "mo 08:00"
-          },
-          {
-            "end": "tu 08:00",
-            "preset": "asleep",
-            "start": "mo 20:00"
-          },
-          {
-            "end": "tu 20:00",
-            "preset": "home",
-            "start": "tu 08:00"
-          },
-          {
-            "end": "we 08:00",
-            "preset": "asleep",
-            "start": "tu 20:00"
-          },
-          {
-            "end": "we 20:00",
-            "preset": "home",
-            "start": "we 08:00"
-          },
-          {
-            "end": "th 08:00",
-            "preset": "asleep",
-            "start": "we 20:00"
-          },
-          {
-            "end": "th 20:00",
-            "preset": "home",
-            "start": "th 08:00"
-          },
-          {
-            "end": "fr 08:00",
-            "preset": "asleep",
-            "start": "th 20:00"
-          },
-          {
-            "end": "fr 20:00",
-            "preset": "home",
-            "start": "fr 08:00"
-          },
-          {
-            "end": "sa 08:00",
-            "preset": "asleep",
-            "start": "fr 20:00"
-          },
-          {
-            "end": "sa 20:00",
-            "preset": "home",
-            "start": "sa 08:00"
-          },
-          {
-            "end": "su 08:00",
-            "preset": "asleep",
-            "start": "sa 20:00"
-          },
-          {
-            "end": "su 20:00",
-            "preset": "home",
-            "start": "su 08:00"
-          },
-          {
-            "end": "mo 08:00",
-            "preset": "asleep",
-            "start": "su 20:00"
-          }
-        ],
+        "writable": true,
         "zones": []
       },
       "86e18430fa3f49a3a7e89557af183ccb": {
         "active": true,
+        "days": {
+          "friday": [
+            {
+              "at": "10:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "10:15",
+              "preset": "home"
+            },
+            {
+              "at": "17:00",
+              "preset": "asleep"
+            }
+          ],
+          "monday": [
+            {
+              "at": "10:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "10:15",
+              "preset": "home"
+            },
+            {
+              "at": "17:00",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "10:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "10:15",
+              "preset": "home"
+            },
+            {
+              "at": "17:00",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "10:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "10:15",
+              "preset": "home"
+            },
+            {
+              "at": "17:00",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "10:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "10:15",
+              "preset": "home"
+            },
+            {
+              "at": "17:00",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "10:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "10:15",
+              "preset": "home"
+            },
+            {
+              "at": "17:00",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "10:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "10:15",
+              "preset": "home"
+            },
+            {
+              "at": "17:00",
+              "preset": "asleep"
+            }
+          ]
+        },
         "name": "VERWARMEN",
-        "slots": [
-          {
-            "end": "mo 10:15",
-            "setpoint": 21.0,
-            "start": "mo 10:00"
-          },
-          {
-            "end": "mo 17:00",
-            "preset": "home",
-            "start": "mo 10:15"
-          },
-          {
-            "end": "tu 10:00",
-            "preset": "asleep",
-            "start": "mo 17:00"
-          },
-          {
-            "end": "tu 10:15",
-            "setpoint": 21.0,
-            "start": "tu 10:00"
-          },
-          {
-            "end": "tu 17:00",
-            "preset": "home",
-            "start": "tu 10:15"
-          },
-          {
-            "end": "we 10:00",
-            "preset": "asleep",
-            "start": "tu 17:00"
-          },
-          {
-            "end": "we 10:15",
-            "setpoint": 21.0,
-            "start": "we 10:00"
-          },
-          {
-            "end": "we 17:00",
-            "preset": "home",
-            "start": "we 10:15"
-          },
-          {
-            "end": "th 10:00",
-            "preset": "asleep",
-            "start": "we 17:00"
-          },
-          {
-            "end": "th 10:15",
-            "setpoint": 21.0,
-            "start": "th 10:00"
-          },
-          {
-            "end": "th 17:00",
-            "preset": "home",
-            "start": "th 10:15"
-          },
-          {
-            "end": "fr 10:00",
-            "preset": "asleep",
-            "start": "th 17:00"
-          },
-          {
-            "end": "fr 10:15",
-            "setpoint": 21.0,
-            "start": "fr 10:00"
-          },
-          {
-            "end": "fr 17:00",
-            "preset": "home",
-            "start": "fr 10:15"
-          },
-          {
-            "end": "sa 10:00",
-            "preset": "asleep",
-            "start": "fr 17:00"
-          },
-          {
-            "end": "sa 10:15",
-            "setpoint": 21.0,
-            "start": "sa 10:00"
-          },
-          {
-            "end": "sa 17:00",
-            "preset": "home",
-            "start": "sa 10:15"
-          },
-          {
-            "end": "su 10:00",
-            "preset": "asleep",
-            "start": "sa 17:00"
-          },
-          {
-            "end": "su 10:15",
-            "setpoint": 21.0,
-            "start": "su 10:00"
-          },
-          {
-            "end": "su 17:00",
-            "preset": "home",
-            "start": "su 10:15"
-          },
-          {
-            "end": "mo 10:00",
-            "preset": "asleep",
-            "start": "su 17:00"
-          }
-        ],
+        "writable": true,
         "zones": []
       },
       "d4e04f5167ab43348e00c0a45b50a2bb": {
         "active": true,
+        "days": {
+          "friday": [
+            {
+              "at": "09:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "09:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "monday": [
+            {
+              "at": "09:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "09:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "09:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "09:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "09:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "09:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "09:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "09:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "09:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "09:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "09:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "09:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ]
+        },
         "name": "Verwarmen@9-23u",
-        "slots": [
-          {
-            "end": "mo 09:15",
-            "setpoint": 21.0,
-            "start": "mo 09:00"
-          },
-          {
-            "end": "mo 23:00",
-            "preset": "home",
-            "start": "mo 09:15"
-          },
-          {
-            "end": "tu 09:00",
-            "preset": "asleep",
-            "start": "mo 23:00"
-          },
-          {
-            "end": "tu 09:15",
-            "setpoint": 21.0,
-            "start": "tu 09:00"
-          },
-          {
-            "end": "tu 23:00",
-            "preset": "home",
-            "start": "tu 09:15"
-          },
-          {
-            "end": "we 09:00",
-            "preset": "asleep",
-            "start": "tu 23:00"
-          },
-          {
-            "end": "we 09:15",
-            "setpoint": 21.0,
-            "start": "we 09:00"
-          },
-          {
-            "end": "we 23:00",
-            "preset": "home",
-            "start": "we 09:15"
-          },
-          {
-            "end": "th 09:00",
-            "preset": "asleep",
-            "start": "we 23:00"
-          },
-          {
-            "end": "th 09:15",
-            "setpoint": 21.0,
-            "start": "th 09:00"
-          },
-          {
-            "end": "th 23:00",
-            "preset": "home",
-            "start": "th 09:15"
-          },
-          {
-            "end": "fr 09:00",
-            "preset": "asleep",
-            "start": "th 23:00"
-          },
-          {
-            "end": "fr 09:15",
-            "setpoint": 21.0,
-            "start": "fr 09:00"
-          },
-          {
-            "end": "fr 23:00",
-            "preset": "home",
-            "start": "fr 09:15"
-          },
-          {
-            "end": "sa 09:00",
-            "preset": "asleep",
-            "start": "fr 23:00"
-          },
-          {
-            "end": "sa 09:15",
-            "setpoint": 21.0,
-            "start": "sa 09:00"
-          },
-          {
-            "end": "sa 23:00",
-            "preset": "home",
-            "start": "sa 09:15"
-          },
-          {
-            "end": "su 09:00",
-            "preset": "asleep",
-            "start": "sa 23:00"
-          },
-          {
-            "end": "su 09:15",
-            "setpoint": 21.0,
-            "start": "su 09:00"
-          },
-          {
-            "end": "su 23:00",
-            "preset": "home",
-            "start": "su 09:15"
-          },
-          {
-            "end": "mo 09:00",
-            "preset": "asleep",
-            "start": "su 23:00"
-          }
-        ],
+        "writable": true,
         "zones": [
           "fa70e08550c94de3a34feb27ecf31421"
         ]

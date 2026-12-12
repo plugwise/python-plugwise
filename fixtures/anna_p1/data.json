@@ -122,8 +122,17 @@
     "schedules": {
       "898e6eaa068b44019ff9dc5c578881b2": {
         "active": false,
+        "days": {
+          "friday": [],
+          "monday": [],
+          "saturday": [],
+          "sunday": [],
+          "thursday": [],
+          "tuesday": [],
+          "wednesday": []
+        },
         "name": "Thermostat schedule",
-        "slots": [],
+        "writable": true,
         "zones": [
           "5b13651d79c4454684fd268850b1bff8"
         ]
