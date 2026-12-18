@@ -625,11 +625,24 @@ LEGACY_SCHEDULE_NAME: Final = "Thermostat schedule"
 SCHEDULE_PERIOD: Final = re.compile(r"\[(\w\w \d\d:\d\d),(\w\w \d\d:\d\d)\)")
 SCHEDULE_NUMBERS: Final = ("setpoint", "heating_setpoint", "cooling_setpoint")
 SCHEDULE_DAYS: Final = ("mo", "tu", "we", "th", "fr", "sa", "su")
+SCHEDULE_WEEKDAYS: Final = (
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+    "sunday",
+)
+SCHEDULE_PRESETS: Final = ("home", "asleep", "away", "vacation", "no_frost")
 SCHEDULE_POINT: Final = re.compile(r"(mo|tu|we|th|fr|sa|su) ([01]\d|2[0-3]):[0-5]\d")
 # Slot keys that belong on <when>; all others go on <then>
 SCHEDULE_WHEN_KEYS: Final = ("presence",)
 
 type ScheduleSlot = dict[str, str | float]
+# "at" holds the time, as "07:15", the other keys the settings from that time on:
+# a preset or a setpoint, or on a cooling system also heating and cooling setpoints
+type SwitchPoint = dict[str, str | float]
 
 
 class ScheduleData(TypedDict):
@@ -638,7 +651,8 @@ class ScheduleData(TypedDict):
     name: str
     active: bool
     zones: list[str]
-    slots: list[ScheduleSlot]
+    days: dict[str, list[SwitchPoint]]
+    writable: bool
 
 
 class GwEntityData(TypedDict, total=False):

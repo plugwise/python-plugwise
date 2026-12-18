@@ -22,7 +22,7 @@ from plugwise.constants import (
     STATE_OFF,
     STATE_ON,
     GwEntityData,
-    ScheduleSlot,
+    SwitchPoint,
     ThermoLoc,
 )
 from plugwise.exceptions import ConnectionFailedError, DataMissingError, PlugwiseError
@@ -159,13 +159,18 @@ class SmileLegacyAPI(SmileLegacyData):
     async def set_offset(self, dev_id: str, offset: float) -> None:
         """Set-function placeholder for legacy devices."""
 
-    async def set_schedule(
-        self, rule_id: str, slots: list[ScheduleSlot], name: str | None = None
+    async def set_schedule_days(
+        self,
+        rule_id: str,
+        days: dict[str, list[SwitchPoint]] | None = None,
+        name: str | None = None,
     ) -> None:
         """Raise an error, since legacy gateways keep schedules in a format this library does not write."""
         raise PlugwiseError(NO_SCHEDULE_WRITES)
 
-    async def create_schedule(self, name: str, slots: list[ScheduleSlot]) -> None:
+    async def create_schedule(
+        self, name: str, days: dict[str, list[SwitchPoint]]
+    ) -> None:
         """Raise an error, since legacy gateways keep schedules in a format this library does not write."""
         raise PlugwiseError(NO_SCHEDULE_WRITES)
 

@@ -28,14 +28,13 @@ from plugwise.constants import (
     PRESET_TEMPERATURES,
     RULE_LOCATOR,
     RULES,
-    SCHEDULE_NUMBERS,
-    SCHEDULE_POINT,
     SCHEDULE_TAG,
     SCHEDULE_WHEN_KEYS,
     STATE_OFF,
     STATE_ON,
     GwEntityData,
     ScheduleSlot,
+    SwitchPoint,
     SwitchType,
     ThermoLoc,
 )
@@ -46,6 +45,8 @@ from plugwise.exceptions import (
     PlugwiseError,
     PlugwiseException,
 )
+from plugwise.helper import rule_slots
+from plugwise.schedule import check_days, check_writable, merge_days
 
 from aiohttp import ClientError
 from defusedxml import ElementTree as etree
@@ -59,17 +60,6 @@ def _xml_attrs(attrs: dict[str, str]) -> str:
     return " ".join(f"{key}={quoteattr(value)}" for key, value in attrs.items())
 
 
-def _in_range(value: str | float) -> bool:
-    """Return whether a schedule value is a number in the setpoint range."""
-    try:
-        return MIN_SETPOINT <= float(value) <= MAX_SETPOINT
-    except (
-        TypeError,
-        ValueError,
-    ):
-        return False
-
-
 def _check_name(name: str) -> None:
     """Raise when a schedule name would break the rule XML."""
     # "]]>" ends the CDATA block the name is written in
@@ -79,47 +69,9 @@ def _check_name(name: str) -> None:
         )
 
 
-def _check_slot(slot: ScheduleSlot) -> tuple[str, str]:
-    """Return the start and end of a schedule slot, raising when the slot is not valid."""
-    start, end = slot.get("start"), slot.get("end")
-    if not (
-        isinstance(start, str)
-        and isinstance(end, str)
-        and SCHEDULE_POINT.fullmatch(start)
-        and SCHEDULE_POINT.fullmatch(end)
-    ):
-        raise PlugwiseError(
-            f"Plugwise: schedule slot {slot} needs a start and end written as a day and time, such as 'mo 07:00'."
-        )
-    for key in SCHEDULE_NUMBERS:
-        if key in slot and not _in_range(slot[key]):
-            raise PlugwiseError(
-                f"Plugwise: schedule {key} must be a number between {MIN_SETPOINT} and {MAX_SETPOINT}"
-            )
-    if (
-        "heating_setpoint" in slot
-        and "cooling_setpoint" in slot
-        and float(slot["heating_setpoint"]) > float(slot["cooling_setpoint"])
-    ):
-        raise PlugwiseError(
-            f"Plugwise: schedule slot {slot} has a heating setpoint above its cooling setpoint. Lower the heating setpoint or raise the cooling setpoint."
-        )
-    for key in slot:
-        if not XML_NAME.fullmatch(key):
-            raise PlugwiseError(
-                f"Plugwise: schedule slot key {key!r} is not valid. Use a name that"
-                " starts with a letter or '_' and holds only letters, digits,"
-                " '_', '.' or '-'."
-            )
-
-    return start, end
-
-
-def _slot_attrs(
-    slot: ScheduleSlot, start: str, end: str
-) -> tuple[dict[str, str], dict[str, str]]:
+def _slot_attrs(slot: ScheduleSlot) -> tuple[dict[str, str], dict[str, str]]:
     """Return the <when> and <then> attributes of a schedule slot."""
-    when: dict[str, str] = {"time": f"[{start},{end})"}
+    when: dict[str, str] = {"time": f"[{slot['start']},{slot['end']})"}
     then: dict[str, str] = {}
     for key, value in slot.items():
         if key in ("start", "end"):
@@ -127,10 +79,6 @@ def _slot_attrs(
         # The gateway reads presence from <when> and the settings from <then>
         target = when if key in SCHEDULE_WHEN_KEYS else then
         target[key] = str(value)
-    if not then:
-        raise PlugwiseError(
-            f"Plugwise: schedule slot {slot} has no setting. Add a preset or a setpoint."
-        )
 
     return when, then
 
@@ -155,7 +103,6 @@ def model_to_switch_items(model: str, state: str, switch: Munch) -> tuple[str, M
     return state, switch
 
 
-XML_NAME = re.compile(r"[A-Za-z_][\w.-]*")
 RULE_ID = re.compile(r"[0-9a-f]{32}")
 
 
@@ -189,6 +136,8 @@ class SmileAPI(SmileData):
         self.smile = smile
         self.therms_with_offset_func: list[str] = []
         self._preset_lock = asyncio.Lock()
+        # One lock for creating, changing and deleting schedules, since a new name is checked against every rule
+        self._schedule_lock = asyncio.Lock()
         self._rules_stale = False
 
     @property
@@ -401,67 +350,100 @@ class SmileAPI(SmileData):
             for then in self._domain_objects.findall(locator):
                 then.set(attribute, value)
 
-    async def set_schedule(
-        self, rule_id: str, slots: list[ScheduleSlot], name: str | None = None
+    async def set_schedule_days(
+        self,
+        rule_id: str,
+        days: dict[str, list[SwitchPoint]] | None = None,
+        name: str | None = None,
     ) -> None:
-        """Replace the time slots of a schedule, and rename it when a name is given."""
-        await self._refresh_stale_rules()
-        rule = self._schedule_rule(rule_id)
-        old_name = rule.findtext("name")
-        directives = self._schedule_directives(slots)
-        new_name = (
-            f"<name>{self._schedule_name(name, rule_id)}</name>"
-            if name is not None
-            else ""
-        )
-        data = f"<rules><rule id='{rule_id}'>{new_name}{directives}</rule></rules>"
-        await self.call_request(f"{RULES};id={rule_id}", method="put", data=data)
+        """Replace the switch points of the given days, and rename the schedule when a name is given.
+
+        Days that are not given keep their switch points.
+        """
+        if not days and name is None:
+            return
+        if not RULE_ID.fullmatch(rule_id):
+            raise PlugwiseError(
+                f"Plugwise: no schedule with id {rule_id}. Use a rule id from the gateway's schedules."
+            )
+        if days:
+            check_days(days)
+        async with self._schedule_lock:
+            # The days left out are written back, so they are read from the gateway first
+            await self.full_xml_update()
+            rule = self._schedule_rule(rule_id)
+            old_name = rule.findtext("name")
+            directives = ""
+            if days:
+                current = rule_slots(rule)
+                check_writable(current)
+                directives = self._schedule_directives(merge_days(current, days))
+            new_name = (
+                f"<name>{self._schedule_name(name, rule_id)}</name>"
+                if name is not None
+                else ""
+            )
+            data = f"<rules><rule id='{rule_id}'>{new_name}{directives}</rule></rules>"
+            await self.call_request(f"{RULES};id={rule_id}", method="put", data=data)
+            self._update_cached_schedule(rule_id, directives, old_name, name)
+
+    def _update_cached_schedule(
+        self, rule_id: str, directives: str, old_name: str | None, name: str | None
+    ) -> None:
+        """Bring the cached rule and schedule states in line with a schedule write."""
         # An update during the request can have replaced the cached rules
         if (rule := self._domain_objects.find(f'rule[@id="{rule_id}"]')) is None:
             return
-        if (old_directives := rule.find("directives")) is not None:
-            rule.remove(old_directives)
-        rule.append(etree.fromstring(directives))
+        if directives:
+            if (old_directives := rule.find("directives")) is not None:
+                rule.remove(old_directives)
+            rule.append(etree.fromstring(directives))
         if name is not None and (rule_name := rule.find("name")) is not None:
             rule_name.text = name
             for states in self._schedule_old_states.values():
                 if old_name in states:
                     states[name] = states.pop(old_name)
 
-    async def create_schedule(self, name: str, slots: list[ScheduleSlot]) -> None:
+    async def create_schedule(
+        self, name: str, days: dict[str, list[SwitchPoint]]
+    ) -> None:
         """Create a schedule, active and attached to no zone."""
-        await self._refresh_stale_rules()
-        directives = self._schedule_directives(slots)
-        data = (
-            "<rules><rule>"
-            f"<name>{self._schedule_name(name)}</name>"
-            f'<template tag="{SCHEDULE_TAG}"/>'
-            "<active>true</active>"
-            f"{directives}"
-            "</rule></rules>"
-        )
-        await self.call_request(RULES, method="post", data=data)
-        # The schedule exists now, so a failed read is left to the next update
-        try:
-            await self.full_xml_update()
-        except (
-            PlugwiseException,
-            ClientError,
-            TimeoutError,
-        ):
-            self._rules_stale = True
+        directives = self._schedule_directives(merge_days([], days))
+        async with self._schedule_lock:
+            await self._refresh_stale_rules()
+            data = (
+                "<rules><rule>"
+                f"<name>{self._schedule_name(name)}</name>"
+                f'<template tag="{SCHEDULE_TAG}"/>'
+                "<active>true</active>"
+                f"{directives}"
+                "</rule></rules>"
+            )
+            await self.call_request(RULES, method="post", data=data)
+            # The schedule exists now, so a failed read is left to the next update
+            try:
+                await self.full_xml_update()
+            except (
+                PlugwiseException,
+                ClientError,
+                TimeoutError,
+            ):
+                self._rules_stale = True
 
     async def delete_schedule(self, rule_id: str) -> None:
         """Delete a schedule from the gateway."""
-        await self._refresh_stale_rules()
-        rule = self._schedule_rule(rule_id)
-        name = rule.findtext("name")
-        await self.call_request(f"{RULES};id={rule_id}", method="delete")
-        # An update during the request can have replaced the cached rules
-        if (current := self._domain_objects.find(f'rule[@id="{rule_id}"]')) is not None:
-            self._domain_objects.remove(current)
-        for states in self._schedule_old_states.values():
-            states.pop(name, None)
+        async with self._schedule_lock:
+            await self._refresh_stale_rules()
+            rule = self._schedule_rule(rule_id)
+            name = rule.findtext("name")
+            await self.call_request(f"{RULES};id={rule_id}", method="delete")
+            # An update during the request can have replaced the cached rules
+            if (
+                current := self._domain_objects.find(f'rule[@id="{rule_id}"]')
+            ) is not None:
+                self._domain_objects.remove(current)
+            for states in self._schedule_old_states.values():
+                states.pop(name, None)
 
     async def _refresh_stale_rules(self) -> None:
         """Read the rules again after a failed read that followed a create, so lookups see the new schedule."""
@@ -513,15 +495,10 @@ class SmileAPI(SmileData):
 
     @staticmethod
     def _schedule_directives(slots: list[ScheduleSlot]) -> str:
-        """Serialise schedule slots to the gateway's <directives> element."""
-        if not slots:
-            raise PlugwiseError(
-                "Plugwise: a schedule needs at least one slot. Use delete_schedule to remove it."
-            )
+        """Serialise checked schedule slots to the gateway's <directives> element."""
         directives = ""
         for slot in slots:
-            start, end = _check_slot(slot)
-            when, then = _slot_attrs(slot, start, end)
+            when, then = _slot_attrs(slot)
             directives += f"<when {_xml_attrs(when)}><then {_xml_attrs(then)}/></when>"
 
         return f"<directives>{directives}</directives>"
@@ -723,10 +700,7 @@ class SmileAPI(SmileData):
         )
         is_active = rule_active is not None and rule_active.text == "true"
         old_state = self._schedule_old_states[loc_id].get(name)
-        return not (
-            state == old_state
-            and (state == STATE_OFF or is_active)
-        )
+        return not (state == old_state and (state == STATE_OFF or is_active))
 
     def _schedule_rule_template(self, schedule_rule_id: str) -> str:
         """Return the template XML required by the gateway."""
