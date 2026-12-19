@@ -86,10 +86,17 @@ class SmileCommon:
         # Find the valid heater_central
         # xml_2 self._appliances for legacy, self._domain_objects for actual
         xml_2 = return_valid(xml_2, self._domain_objects)
-        self._heater_id = check_heater_central(xml_2)
-
-        if self._heater_id == NONE:
+        heater_id = check_heater_central(xml_2)
+        if heater_id == NONE:
             return Munch()  # pragma: no cover
+
+        # Skip any other (orphaned) heater_central without touching the selected
+        # heater_id, so the result does not depend on the order of the appliances
+        # in the XML (Core Issues #104433, #199046)
+        if appl.entity_id != heater_id:
+            return Munch()
+
+        self._heater_id = heater_id
 
         #  Info for On-Off device
         if self._on_off_device:

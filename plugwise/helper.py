@@ -247,7 +247,7 @@ class SmileHelper(SmileCommon):
                 return self._appl_thermostat_info(appl, appliance)
             case "heater_central":
                 # Collect heater_central entity info
-                # 251016: the added guarding below also solves Core Issue #104433
+                # Skips orphaned heater_centrals (Core Issues #104433, #199046)
                 if not (
                     appl := self._appl_heater_central_info(appl, appliance, False)
                 ):  # False means non-legacy entity
