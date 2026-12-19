@@ -120,6 +120,7 @@ class SmileHelper(SmileCommon):
         as this one is not available as an appliance.
         """
         self._count = 0
+        self._heater_id = NONE  # re-selected on every scan, avoid a stale id
         self._get_locations()
 
         for appliance in self._domain_objects.findall("./appliance"):
