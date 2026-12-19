@@ -581,6 +581,32 @@ class TestPlugwiseAnna(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         await self.disconnect(server, client)
 
     @pytest.mark.asyncio
+    async def test_connect_anna_loria_orphan_last(self):
+        """Test an Anna with an orphaned heater_central listed after the active one.
+
+        Same data as anna_loria_driessens, only the order of the two heater_centrals
+        is swapped (Core Issue #199046).
+        """
+        self.smile_setup = "anna_loria_orphan_last"
+
+        testdata = await self.load_testdata(SMILE_TYPE, self.smile_setup)
+        server, api, client = await self.connect_wrapper()
+        assert api.smile.hostname == "smile000000"
+
+        self.validate_test_basics(
+            _LOGGER,
+            api,
+            smile_version=None,
+        )
+
+        await self.device_test(api, "2022-05-16 00:00:01", testdata)
+        assert self.entity_items == 100
+        assert api.heater_id == "a449cbc334ae4a5bb7f89064984b2906"
+
+        await api.close_connection()
+        await self.disconnect(server, client)
+
+    @pytest.mark.asyncio
     async def test_connect_anna_p1(self):
         """Test an Anna v4 connected to a P1 port."""
         self.smile_setup = "anna_p1"
