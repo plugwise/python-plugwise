@@ -354,8 +354,8 @@ class SmileData(SmileHelper):
             if entity["dev_class"] != "heater_central":
                 continue
 
-            binary_sensors = entity["binary_sensors"]
-            if binary_sensors["heating_state"]:
+            binary_sensors = entity.get("binary_sensors", {})
+            if binary_sensors.get("heating_state"):
                 data["control_state"] = "heating"
             if binary_sensors.get("cooling_state"):
                 data["control_state"] = "cooling"

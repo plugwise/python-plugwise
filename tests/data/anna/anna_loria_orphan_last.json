@@ -1,0 +1,538 @@
+{
+  "5c118b1842e943c0a5b6ef88a60bb17a": {
+    "binary_sensors": {
+      "plugwise_notification": false
+    },
+    "dev_class": "gateway",
+    "firmware": "4.4.1",
+    "hardware": "AME Smile 2.0 board",
+    "location": "82c15f65c9bf44c592d69e16139355e3",
+    "mac_address": "D40FB2011556",
+    "model": "Gateway",
+    "model_id": "smile_thermo",
+    "name": "Smile Anna",
+    "notifications": {},
+    "sensors": {
+      "outdoor_temperature": 6.81
+    },
+    "vendor": "Plugwise",
+    "wifi_mac_address": "D40FB2011557",
+    "schedules": {
+      "d4e04f5167ab43348e00c0a45b50a2bb": {
+        "name": "Verwarmen@9-23u",
+        "active": true,
+        "zones": [
+          "fa70e08550c94de3a34feb27ecf31421"
+        ],
+        "slots": [
+          {
+            "start": "mo 09:00",
+            "end": "mo 09:15",
+            "setpoint": 21.0
+          },
+          {
+            "start": "mo 09:15",
+            "end": "mo 23:00",
+            "preset": "home"
+          },
+          {
+            "start": "mo 23:00",
+            "end": "tu 09:00",
+            "preset": "asleep"
+          },
+          {
+            "start": "tu 09:00",
+            "end": "tu 09:15",
+            "setpoint": 21.0
+          },
+          {
+            "start": "tu 09:15",
+            "end": "tu 23:00",
+            "preset": "home"
+          },
+          {
+            "start": "tu 23:00",
+            "end": "we 09:00",
+            "preset": "asleep"
+          },
+          {
+            "start": "we 09:00",
+            "end": "we 09:15",
+            "setpoint": 21.0
+          },
+          {
+            "start": "we 09:15",
+            "end": "we 23:00",
+            "preset": "home"
+          },
+          {
+            "start": "we 23:00",
+            "end": "th 09:00",
+            "preset": "asleep"
+          },
+          {
+            "start": "th 09:00",
+            "end": "th 09:15",
+            "setpoint": 21.0
+          },
+          {
+            "start": "th 09:15",
+            "end": "th 23:00",
+            "preset": "home"
+          },
+          {
+            "start": "th 23:00",
+            "end": "fr 09:00",
+            "preset": "asleep"
+          },
+          {
+            "start": "fr 09:00",
+            "end": "fr 09:15",
+            "setpoint": 21.0
+          },
+          {
+            "start": "fr 09:15",
+            "end": "fr 23:00",
+            "preset": "home"
+          },
+          {
+            "start": "fr 23:00",
+            "end": "sa 09:00",
+            "preset": "asleep"
+          },
+          {
+            "start": "sa 09:00",
+            "end": "sa 09:15",
+            "setpoint": 21.0
+          },
+          {
+            "start": "sa 09:15",
+            "end": "sa 23:00",
+            "preset": "home"
+          },
+          {
+            "start": "sa 23:00",
+            "end": "su 09:00",
+            "preset": "asleep"
+          },
+          {
+            "start": "su 09:00",
+            "end": "su 09:15",
+            "setpoint": 21.0
+          },
+          {
+            "start": "su 09:15",
+            "end": "su 23:00",
+            "preset": "home"
+          },
+          {
+            "start": "su 23:00",
+            "end": "mo 09:00",
+            "preset": "asleep"
+          }
+        ]
+      },
+      "68640693f6a445a5993389c636a84435": {
+        "name": "VAKANTIE (winter)",
+        "active": true,
+        "zones": [],
+        "slots": [
+          {
+            "start": "mo 10:45",
+            "end": "mo 15:30",
+            "preset": "away"
+          },
+          {
+            "start": "mo 15:30",
+            "end": "tu 10:45",
+            "setpoint": 15.0
+          },
+          {
+            "start": "tu 10:45",
+            "end": "tu 15:30",
+            "preset": "away"
+          },
+          {
+            "start": "tu 15:30",
+            "end": "we 10:45",
+            "setpoint": 15.0
+          },
+          {
+            "start": "we 10:45",
+            "end": "we 15:30",
+            "preset": "away"
+          },
+          {
+            "start": "we 15:30",
+            "end": "th 10:45",
+            "setpoint": 15.0
+          },
+          {
+            "start": "th 10:45",
+            "end": "th 15:30",
+            "preset": "away"
+          },
+          {
+            "start": "th 15:30",
+            "end": "fr 10:45",
+            "setpoint": 15.0
+          },
+          {
+            "start": "fr 10:45",
+            "end": "fr 15:30",
+            "preset": "away"
+          },
+          {
+            "start": "fr 15:30",
+            "end": "sa 10:45",
+            "setpoint": 15.0
+          },
+          {
+            "start": "sa 10:45",
+            "end": "sa 15:30",
+            "preset": "away"
+          },
+          {
+            "start": "sa 15:30",
+            "end": "su 10:45",
+            "setpoint": 15.0
+          },
+          {
+            "start": "su 10:45",
+            "end": "su 15:30",
+            "preset": "away"
+          },
+          {
+            "start": "su 15:30",
+            "end": "mo 10:45",
+            "setpoint": 15.0
+          }
+        ]
+      },
+      "86e18430fa3f49a3a7e89557af183ccb": {
+        "name": "VERWARMEN",
+        "active": true,
+        "zones": [],
+        "slots": [
+          {
+            "start": "mo 10:00",
+            "end": "mo 10:15",
+            "setpoint": 21.0
+          },
+          {
+            "start": "mo 10:15",
+            "end": "mo 17:00",
+            "preset": "home"
+          },
+          {
+            "start": "mo 17:00",
+            "end": "tu 10:00",
+            "preset": "asleep"
+          },
+          {
+            "start": "tu 10:00",
+            "end": "tu 10:15",
+            "setpoint": 21.0
+          },
+          {
+            "start": "tu 10:15",
+            "end": "tu 17:00",
+            "preset": "home"
+          },
+          {
+            "start": "tu 17:00",
+            "end": "we 10:00",
+            "preset": "asleep"
+          },
+          {
+            "start": "we 10:00",
+            "end": "we 10:15",
+            "setpoint": 21.0
+          },
+          {
+            "start": "we 10:15",
+            "end": "we 17:00",
+            "preset": "home"
+          },
+          {
+            "start": "we 17:00",
+            "end": "th 10:00",
+            "preset": "asleep"
+          },
+          {
+            "start": "th 10:00",
+            "end": "th 10:15",
+            "setpoint": 21.0
+          },
+          {
+            "start": "th 10:15",
+            "end": "th 17:00",
+            "preset": "home"
+          },
+          {
+            "start": "th 17:00",
+            "end": "fr 10:00",
+            "preset": "asleep"
+          },
+          {
+            "start": "fr 10:00",
+            "end": "fr 10:15",
+            "setpoint": 21.0
+          },
+          {
+            "start": "fr 10:15",
+            "end": "fr 17:00",
+            "preset": "home"
+          },
+          {
+            "start": "fr 17:00",
+            "end": "sa 10:00",
+            "preset": "asleep"
+          },
+          {
+            "start": "sa 10:00",
+            "end": "sa 10:15",
+            "setpoint": 21.0
+          },
+          {
+            "start": "sa 10:15",
+            "end": "sa 17:00",
+            "preset": "home"
+          },
+          {
+            "start": "sa 17:00",
+            "end": "su 10:00",
+            "preset": "asleep"
+          },
+          {
+            "start": "su 10:00",
+            "end": "su 10:15",
+            "setpoint": 21.0
+          },
+          {
+            "start": "su 10:15",
+            "end": "su 17:00",
+            "preset": "home"
+          },
+          {
+            "start": "su 17:00",
+            "end": "mo 10:00",
+            "preset": "asleep"
+          }
+        ]
+      },
+      "6cfc8d79f7164cd5b0e5d7a8e8d217c3": {
+        "name": "KOELEN",
+        "active": true,
+        "zones": [],
+        "slots": [
+          {
+            "start": "mo 08:00",
+            "end": "mo 20:00",
+            "preset": "home"
+          },
+          {
+            "start": "mo 20:00",
+            "end": "tu 08:00",
+            "preset": "asleep"
+          },
+          {
+            "start": "tu 08:00",
+            "end": "tu 20:00",
+            "preset": "home"
+          },
+          {
+            "start": "tu 20:00",
+            "end": "we 08:00",
+            "preset": "asleep"
+          },
+          {
+            "start": "we 08:00",
+            "end": "we 20:00",
+            "preset": "home"
+          },
+          {
+            "start": "we 20:00",
+            "end": "th 08:00",
+            "preset": "asleep"
+          },
+          {
+            "start": "th 08:00",
+            "end": "th 20:00",
+            "preset": "home"
+          },
+          {
+            "start": "th 20:00",
+            "end": "fr 08:00",
+            "preset": "asleep"
+          },
+          {
+            "start": "fr 08:00",
+            "end": "fr 20:00",
+            "preset": "home"
+          },
+          {
+            "start": "fr 20:00",
+            "end": "sa 08:00",
+            "preset": "asleep"
+          },
+          {
+            "start": "sa 08:00",
+            "end": "sa 20:00",
+            "preset": "home"
+          },
+          {
+            "start": "sa 20:00",
+            "end": "su 08:00",
+            "preset": "asleep"
+          },
+          {
+            "start": "su 08:00",
+            "end": "su 20:00",
+            "preset": "home"
+          },
+          {
+            "start": "su 20:00",
+            "end": "mo 08:00",
+            "preset": "asleep"
+          }
+        ]
+      }
+    }
+  },
+  "9fb768d699e44c7fb5cc50309dc4e7d4": {
+    "active_preset": "home",
+    "available_schedules": [
+      "off",
+      "Verwarmen@9-23u",
+      "VAKANTIE (winter)",
+      "VERWARMEN",
+      "KOELEN"
+    ],
+    "climate_mode": "auto",
+    "control_state": "idle",
+    "dev_class": "thermostat",
+    "firmware": "2018-02-08T11:15:53+01:00",
+    "hardware": "6539-1301-5002",
+    "location": "fa70e08550c94de3a34feb27ecf31421",
+    "model": "ThermoTouch",
+    "name": "Anna",
+    "preset_modes": [
+      "no_frost",
+      "asleep",
+      "vacation",
+      "away",
+      "home"
+    ],
+    "home_preset_temperature": {
+      "lower_bound": 4.0,
+      "resolution": 0.5,
+      "setpoint_high": 21.0,
+      "setpoint_low": 20.0,
+      "upper_bound": 30.0
+    },
+    "asleep_preset_temperature": {
+      "lower_bound": 4.0,
+      "resolution": 0.5,
+      "setpoint_high": 25.0,
+      "setpoint_low": 19.0,
+      "upper_bound": 30.0
+    },
+    "away_preset_temperature": {
+      "lower_bound": 4.0,
+      "resolution": 0.5,
+      "setpoint_high": 26.0,
+      "setpoint_low": 17.0,
+      "upper_bound": 30.0
+    },
+    "vacation_preset_temperature": {
+      "lower_bound": 4.0,
+      "resolution": 0.5,
+      "setpoint_high": 28.0,
+      "setpoint_low": 15.0,
+      "upper_bound": 30.0
+    },
+    "no_frost_preset_temperature": {
+      "lower_bound": 4.0,
+      "resolution": 0.5,
+      "setpoint_high": 30.0,
+      "setpoint_low": 17.0,
+      "upper_bound": 30.0
+    },
+    "select_schedule": "Verwarmen@9-23u",
+    "sensors": {
+      "illuminance": 5.5,
+      "maximum_modulation_level": 100,
+      "setpoint_high": 30.0,
+      "setpoint_low": 20.0,
+      "temperature": 21.2
+    },
+    "temperature_offset": {
+      "lower_bound": -2.0,
+      "resolution": 0.1,
+      "setpoint": 0.0,
+      "upper_bound": 2.0
+    },
+    "thermostat": {
+      "current": 21.2,
+      "lower_bound": 4.0,
+      "resolution": 0.1,
+      "setpoint_high": 30.0,
+      "setpoint_low": 20.0,
+      "upper_bound": 30.0
+    },
+    "vendor": "Plugwise"
+  },
+  "a449cbc334ae4a5bb7f89064984b2906": {
+    "available": true,
+    "binary_sensors": {
+      "cooling_enabled": false,
+      "cooling_state": false,
+      "dhw_state": false,
+      "flame_state": false,
+      "heating_state": false
+    },
+    "dev_class": "heater_central",
+    "dhw_mode": "auto",
+    "dhw_modes": [
+      "comfort",
+      "eco",
+      "off",
+      "boost",
+      "auto"
+    ],
+    "location": "82c15f65c9bf44c592d69e16139355e3",
+    "dhw_temperature": {
+      "current": 49.5,
+      "lower_bound": 35.0,
+      "resolution": 0.01,
+      "setpoint": 53.0,
+      "upper_bound": 60.0
+    },
+    "boiler_temperature": {
+      "current": 23.3,
+      "lower_bound": 25.0,
+      "resolution": 0.01,
+      "setpoint": 45.0,
+      "upper_bound": 45.0
+    },
+    "model": "Generic heater/cooler",
+    "model_id": "173",
+    "name": "OpenTherm",
+    "sensors": {
+      "dhw_temperature": 49.5,
+      "intended_boiler_temperature": 0.0,
+      "modulation_level": 0.0,
+      "fault_flags": 0,
+      "oem_fault_code": 0,
+      "outdoor_air_temperature": 7.5,
+      "return_temperature": 23.0,
+      "water_temperature": 23.3
+    },
+    "switches": {
+      "cooling_ena_switch": false,
+      "dhw_cm_switch": true
+    },
+    "vendor": "Atlantic"
+  }
+}
