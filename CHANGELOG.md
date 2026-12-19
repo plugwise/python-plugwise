@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.18.1
+
+- Fix for Core issue [#199046](https://github.com/home-assistant/core/issues/199046): an orphaned heater_central listed after the active one no longer resets the selected heater, which made an Anna fail with `KeyError: 'binary_sensors'`.
+
 ## v1.18.0
 
 - Fix switching a schedule on or off sending the schedule's settings to another rule that shares its name, such as a preset rule. A name that belongs only to another rule is now refused. This affected both current and legacy gateways.
