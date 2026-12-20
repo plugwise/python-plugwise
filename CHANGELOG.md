@@ -2,6 +2,7 @@
 
 ## v1.17.2
 
+- v1.18.0 has been withdrawn from PyPI and its changes (weekly schedules via PR [#943](https://github.com/plugwise/python-plugwise/pull/943), PRs [#956](https://github.com/plugwise/python-plugwise/pull/956) and [#957](https://github.com/plugwise/python-plugwise/pull/957)) are reverted on main, which continues from v1.17.2. As a withdrawn version cannot be uploaded again, the 1.18 line is skipped; the weekly schedules are planned to return in a later release.
 - Fix for Core issue [#199046](https://github.com/home-assistant/core/issues/199046): an orphaned heater_central listed after the active one no longer resets the selected heater, which made an Anna fail with `KeyError: 'binary_sensors'`.
 
 ## v1.17.1
