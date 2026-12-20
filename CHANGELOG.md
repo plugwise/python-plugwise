@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.17.2
+
+- Fix for Core issue [#199046](https://github.com/home-assistant/core/issues/199046): an orphaned heater_central listed after the active one no longer resets the selected heater, which made an Anna fail with `KeyError: 'binary_sensors'`.
+
 ## v1.17.1
 
 - Implement fix for Core issue [#192756](https://github.com/home-assistant/core/issues/192756) via PR[#954](https://github.com/plugwise/python-plugwise/pull/954), this fix removes the thermozone temperature sensors to avoid creating sensors with the same name in HA.
