@@ -21,7 +21,6 @@ from plugwise.constants import (
     FAKE_APPL,
     FAKE_LOC,
     HEATER_CENTRAL_MEASUREMENTS,
-    LEGACY_SCHEDULE_NAME,
     NONE,
     OFF,
     P1_LEGACY_MEASUREMENTS,
@@ -89,6 +88,7 @@ class SmileLegacyHelper(SmileCommon):
     def _get_appliances(self) -> None:
         """Collect all appliances with relevant info."""
         self._count = 0
+        self._heater_id = NONE  # re-selected on every scan, avoid a stale id
         self._get_locations()
 
         self._create_legacy_gateway()
@@ -443,10 +443,8 @@ class SmileLegacyHelper(SmileCommon):
         name: str | None = None
 
         search = self._domain_objects
-        if (
-            result := search.find(f"./rule[name='{LEGACY_SCHEDULE_NAME}']")
-        ) is not None:
-            name = LEGACY_SCHEDULE_NAME
+        if (result := search.find("./rule[name='Thermostat schedule']")) is not None:
+            name = "Thermostat schedule"
             rule_id = result.get("id")
 
         log_type = "schedule_state"

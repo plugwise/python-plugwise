@@ -5,8 +5,6 @@ Plugwise Smile protocol helpers.
 
 from __future__ import annotations
 
-from contextlib import suppress
-import math
 from typing import cast
 
 from plugwise.common import SmileCommon
@@ -32,11 +30,6 @@ from plugwise.constants import (
     OFF,
     P1_MEASUREMENTS,
     POWER_WATT,
-    RULE_LOCATOR,
-    SCHEDULE_DAYS,
-    SCHEDULE_NUMBERS,
-    SCHEDULE_PERIOD,
-    SCHEDULE_TAG,
     SENSORS,
     TEMP_CELSIUS,
     THERMO_MATCHING,
@@ -48,8 +41,6 @@ from plugwise.constants import (
     ActuatorDataType,
     ActuatorType,
     GwEntityData,
-    ScheduleData,
-    ScheduleSlot,
     SensorType,
     ThermoLoc,
     ToggleNameType,
@@ -95,44 +86,6 @@ def _own_rule_ids(rules: dict[str, dict[str, str]], loc_id: str) -> list[str]:
     return [rule_id for rule_id, data in rules.items() if data["location"] == loc_id]
 
 
-def _slot_order(slot: ScheduleSlot) -> tuple[int, str]:
-    """Return a sort key that orders slots by their start in the week, Monday first."""
-    start = slot.get("start")
-    if isinstance(start, str) and start[:2] in SCHEDULE_DAYS:
-        return SCHEDULE_DAYS.index(start[:2]), start[3:]
-    return len(SCHEDULE_DAYS), ""
-
-
-def _slot_settings(then: etree.Element) -> ScheduleSlot:
-    """Return the settings of one schedule slot, from its <then> element."""
-    settings: ScheduleSlot = {}
-    for key, value in then.attrib.items():
-        settings[key] = value
-        if key in SCHEDULE_NUMBERS:
-            # One unusable slot value must not break the whole update
-            with suppress(ValueError):
-                number = float(value)
-                if math.isfinite(number):
-                    settings[key] = number
-
-    return settings
-
-
-def _schedule_slot(when: etree.Element) -> ScheduleSlot:
-    """Return one time slot of a schedule, from its <when> element."""
-    slot: ScheduleSlot = {}
-    for key, value in when.attrib.items():
-        # The time attribute is a week interval such as "[mo 07:15,mo 16:30)"
-        if key == "time" and (period := SCHEDULE_PERIOD.fullmatch(value)):
-            slot["start"], slot["end"] = period.groups()
-        else:
-            slot[key] = value
-    if (then := when.find("then")) is not None:
-        slot.update(_slot_settings(then))
-
-    return slot
-
-
 class SmileHelper(SmileCommon):
     """The SmileHelper class."""
 
@@ -167,6 +120,7 @@ class SmileHelper(SmileCommon):
         as this one is not available as an appliance.
         """
         self._count = 0
+        self._heater_id = NONE  # re-selected on every scan, avoid a stale id
         self._get_locations()
 
         for appliance in self._domain_objects.findall("./appliance"):
@@ -294,7 +248,7 @@ class SmileHelper(SmileCommon):
                 return self._appl_thermostat_info(appl, appliance)
             case "heater_central":
                 # Collect heater_central entity info
-                # 251016: the added guarding below also solves Core Issue #104433
+                # Skips orphaned heater_centrals (Core Issues #104433, #199046)
                 if not (
                     appl := self._appl_heater_central_info(appl, appliance, False)
                 ):  # False means non-legacy entity
@@ -1076,10 +1030,7 @@ class SmileHelper(SmileCommon):
         """
         schedule_ids: dict[str, dict[str, str]] = {}
         locator = f'./contexts/context/zone/location[@id="{loc_id}"]'
-        for rule in self._domain_objects.findall(RULE_LOCATOR):
-            # Comparing here keeps a name holding a quote out of the XPath
-            if rule.findtext("name") != name:
-                continue
+        for rule in self._domain_objects.findall(f'./rule[name="{name}"]'):
             if rule.find(locator) is not None:
                 schedule_ids[rule.get("id")] = {
                     "location": loc_id,
@@ -1101,7 +1052,7 @@ class SmileHelper(SmileCommon):
         schedule_ids: dict[str, dict[str, str]] = {}
         locator1 = f'./template[@tag="{tag}"]'
         locator2 = f'./contexts/context/zone/location[@id="{loc_id}"]'
-        for rule in self._domain_objects.findall(RULE_LOCATOR):
+        for rule in self._domain_objects.findall("./rule"):
             if rule.find(locator1) is not None:
                 name = rule.find("name").text
                 if rule.find(locator2) is not None:
@@ -1126,14 +1077,14 @@ class SmileHelper(SmileCommon):
         available: list[str] = [OFF]
         rule_ids: dict[str, dict[str, str]] = {}
         selected = OFF
-        tag = SCHEDULE_TAG
+        tag = "zone_preset_based_on_time_and_presence_with_override"
         if not (rule_ids := self._rule_ids_by_tag(tag, location)):
             return available, selected
 
         schedules: list[str] = []
         for rule_id, data in rule_ids.items():
             name = data["name"]
-            locator = f'{RULE_LOCATOR}[@id="{rule_id}"]/directives'
+            locator = f'./rule[@id="{rule_id}"]/directives'
             # Show an empty schedule as no schedule found
             if self._domain_objects.find(locator) is None:
                 continue  # pragma: no cover
@@ -1144,30 +1095,6 @@ class SmileHelper(SmileCommon):
             schedules.append(name)
 
         return available, selected
-
-    def _schedule_rules(self) -> dict[str, ScheduleData]:
-        """Helper-function for data.py: _update_gw_entities().
-
-        Collect every weekly schedule on the gateway, keyed by rule id.
-        """
-        schedules: dict[str, ScheduleData] = {}
-        locator = f'./template[@tag="{SCHEDULE_TAG}"]'
-        for rule in self._domain_objects.findall(RULE_LOCATOR):
-            if rule.find(locator) is None or rule.find("directives") is None:
-                continue
-
-            slots = [_schedule_slot(when) for when in rule.findall("directives/when")]
-            schedules[rule.get("id")] = {
-                "name": rule.findtext("name", ""),
-                "active": rule.findtext("active") == "true",
-                "zones": [
-                    location.get("id")
-                    for location in rule.findall("contexts/context/zone/location")
-                ],
-                "slots": sorted(slots, key=_slot_order),
-            }
-
-        return schedules
 
     def _thermostat_uri(self, loc_id: str) -> str:
         """Helper-function for smile.py: set_temperature().

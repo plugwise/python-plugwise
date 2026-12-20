@@ -59,9 +59,6 @@ class SmileData(SmileHelper):
             if entity_id == self._gateway_id:
                 mac_list = self._detect_low_batteries()
                 self._add_or_update_notifications(entity_id, entity)
-                if schedules := self._schedule_rules():
-                    entity["schedules"] = schedules
-                    self._count += len(schedules)
 
             is_battery_low = (
                 mac_list
@@ -354,8 +351,8 @@ class SmileData(SmileHelper):
             if entity["dev_class"] != "heater_central":
                 continue
 
-            binary_sensors = entity["binary_sensors"]
-            if binary_sensors["heating_state"]:
+            binary_sensors = entity.get("binary_sensors", {})
+            if binary_sensors.get("heating_state"):
                 data["control_state"] = "heating"
             if binary_sensors.get("cooling_state"):
                 data["control_state"] = "cooling"
