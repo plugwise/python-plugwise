@@ -88,6 +88,7 @@ class SmileLegacyHelper(SmileCommon):
     def _get_appliances(self) -> None:
         """Collect all appliances with relevant info."""
         self._count = 0
+        self._heater_id = NONE  # re-selected on every scan, avoid a stale id
         self._get_locations()
 
         self._create_legacy_gateway()
