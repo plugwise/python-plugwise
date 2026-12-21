@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.17.0.1
+
+- Backport of the v1.17.2 fix for Core issue [#199046](https://github.com/home-assistant/core/issues/199046) onto v1.17.0, for Home Assistant 2026.12.x: an orphaned heater_central listed after the active one no longer resets the selected heater, which made an Anna fail with `KeyError: 'binary_sensors'`. Does not include the v1.17.1 thermostat-zone data change.
+
 ## v1.17.0
 
 - Contribution PR [#949](https://github.com/plugwise/python-plugwise/pull/949) by @bilhert:
