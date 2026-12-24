@@ -1042,9 +1042,16 @@ class TestPlugwise:  # pylint: disable=attribute-defined-outside-init
             "unknown_preset": monday({"at": "08:00", "preset": "eco"}),
             "setpoint_range": monday({"at": "08:00", "setpoint": 31.0}),
             "too_few_points": {"monday": [home]},
+            # This Adam cannot cool
+            "no_cooling": monday(
+                {"at": "08:00", "heating_setpoint": 18.0, "cooling_setpoint": 24.0}
+            ),
         }
         more_invalid = [
             monday({"at": "07:00:00", "preset": "away"}),
+            # Digits other than 0-9 are not a time, even when Python reads them as one
+            monday({"at": "07:1\u0661", "preset": "away"}),
+            monday({"at": "08:00", "heating_setpoint": 18.0}),
             monday({"at": "08:00", "preset": "away", "setpoint": 18.0}),
             monday({"at": "08:00", "preset": "away", "presence": "true"}),
             monday({"at": "08:00", "setpoint": "warm"}),
@@ -1071,7 +1078,9 @@ class TestPlugwise:  # pylint: disable=attribute-defined-outside-init
 
         # A fourth item marks a write that reads the gateway before it can refuse
         writes = [
-            (api.set_schedule_days, (rule_id, days, "Renamed"), True, True),
+            (api.set_schedule_days, (rule_id, days), True, True),
+            (api.rename_schedule, (rule_id, "Renamed"), True, True),
+            (api.rename_schedule, (other_rule_id, "Renamed"), False, True),
             (api.set_schedule_days, ("no_such_rule", days), False),
             (api.set_schedule_days, (other_rule_id, days), False, True),
             (api.create_schedule, ("Bad ]]> name", days), False),

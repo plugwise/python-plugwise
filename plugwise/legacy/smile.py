@@ -160,11 +160,12 @@ class SmileLegacyAPI(SmileLegacyData):
         """Set-function placeholder for legacy devices."""
 
     async def set_schedule_days(
-        self,
-        rule_id: str,
-        days: dict[str, list[SwitchPoint]] | None = None,
-        name: str | None = None,
+        self, rule_id: str, days: dict[str, list[SwitchPoint]]
     ) -> None:
+        """Raise an error, since legacy gateways keep schedules in a format this library does not write."""
+        raise PlugwiseError(NO_SCHEDULE_WRITES)
+
+    async def rename_schedule(self, rule_id: str, name: str) -> None:
         """Raise an error, since legacy gateways keep schedules in a format this library does not write."""
         raise PlugwiseError(NO_SCHEDULE_WRITES)
 

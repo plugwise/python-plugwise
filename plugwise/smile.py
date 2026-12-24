@@ -351,44 +351,54 @@ class SmileAPI(SmileData):
                 then.set(attribute, value)
 
     async def set_schedule_days(
-        self,
-        rule_id: str,
-        days: dict[str, list[SwitchPoint]] | None = None,
-        name: str | None = None,
+        self, rule_id: str, days: dict[str, list[SwitchPoint]]
     ) -> None:
-        """Replace the switch points of the given days, and rename the schedule when a name is given.
+        """Replace the switch points of the given days.
 
         Days that are not given keep their switch points.
         """
-        if not days and name is None:
+        if not days:
             return
+        self._check_rule_id(rule_id)
+        check_days(days, self._cooling_present)
+        async with self._schedule_lock:
+            # The days left out are written back, so they are read from the gateway first
+            await self.full_xml_update()
+            current = rule_slots(self._schedule_rule(rule_id))
+            check_writable(current)
+            directives = self._schedule_directives(
+                merge_days(current, days, self._cooling_present)
+            )
+            data = f"<rules><rule id='{rule_id}'>{directives}</rule></rules>"
+            await self.call_request(f"{RULES};id={rule_id}", method="put", data=data)
+            self._update_cached_schedule(rule_id, directives=directives)
+
+    async def rename_schedule(self, rule_id: str, name: str) -> None:
+        """Give a schedule a new name, leaving its switch points alone."""
+        self._check_rule_id(rule_id)
+        async with self._schedule_lock:
+            # The new name is checked against the names on the gateway now
+            await self.full_xml_update()
+            old_name = self._schedule_rule(rule_id).findtext("name")
+            new_name = self._schedule_name(name, rule_id)
+            data = f"<rules><rule id='{rule_id}'><name>{new_name}</name></rule></rules>"
+            await self.call_request(f"{RULES};id={rule_id}", method="put", data=data)
+            self._update_cached_schedule(rule_id, old_name=old_name, name=name)
+
+    @staticmethod
+    def _check_rule_id(rule_id: str) -> None:
+        """Raise when the rule id cannot be the id of a rule."""
         if not RULE_ID.fullmatch(rule_id):
             raise PlugwiseError(
                 f"Plugwise: no schedule with id {rule_id}. Use a rule id from the gateway's schedules."
             )
-        if days:
-            check_days(days)
-        async with self._schedule_lock:
-            # The days left out are written back, so they are read from the gateway first
-            await self.full_xml_update()
-            rule = self._schedule_rule(rule_id)
-            old_name = rule.findtext("name")
-            directives = ""
-            if days:
-                current = rule_slots(rule)
-                check_writable(current)
-                directives = self._schedule_directives(merge_days(current, days))
-            new_name = (
-                f"<name>{self._schedule_name(name, rule_id)}</name>"
-                if name is not None
-                else ""
-            )
-            data = f"<rules><rule id='{rule_id}'>{new_name}{directives}</rule></rules>"
-            await self.call_request(f"{RULES};id={rule_id}", method="put", data=data)
-            self._update_cached_schedule(rule_id, directives, old_name, name)
 
     def _update_cached_schedule(
-        self, rule_id: str, directives: str, old_name: str | None, name: str | None
+        self,
+        rule_id: str,
+        directives: str = "",
+        old_name: str | None = None,
+        name: str | None = None,
     ) -> None:
         """Bring the cached rule and schedule states in line with a schedule write."""
         # An update during the request can have replaced the cached rules
@@ -408,7 +418,9 @@ class SmileAPI(SmileData):
         self, name: str, days: dict[str, list[SwitchPoint]]
     ) -> None:
         """Create a schedule, active and attached to no zone."""
-        directives = self._schedule_directives(merge_days([], days))
+        directives = self._schedule_directives(
+            merge_days([], days, self._cooling_present)
+        )
         async with self._schedule_lock:
             await self._refresh_stale_rules()
             data = (

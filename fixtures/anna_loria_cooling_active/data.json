@@ -95,7 +95,6 @@
     "notifications": {},
     "schedules": {
       "a667b8ad609f4c45a3258f2ef9749d30": {
-        "active": true,
         "days": {
           "friday": [
             {
@@ -169,13 +168,11 @@
           ]
         },
         "name": "Winter",
-        "writable": true,
         "zones": [
           "15da035090b847e7a21f93e08c015ebc"
         ]
       },
       "bb391cf9eeb84fa8a874fa83072c70fb": {
-        "active": true,
         "days": {
           "friday": [
             {
@@ -921,7 +918,6 @@
           ]
         },
         "name": "Test ",
-        "writable": true,
         "zones": []
       }
     },

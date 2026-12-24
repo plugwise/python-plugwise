@@ -100,7 +100,6 @@
     "schedules": {
       "a667b8ad609f4c45a3258f2ef9749d30": {
         "name": "Winter",
-        "active": true,
         "zones": [
           "15da035090b847e7a21f93e08c015ebc"
         ],
@@ -175,12 +174,10 @@
               "preset": "asleep"
             }
           ]
-        },
-        "writable": true
+        }
       },
       "bb391cf9eeb84fa8a874fa83072c70fb": {
         "name": "Test ",
-        "active": true,
         "zones": [],
         "days": {
           "monday": [
@@ -925,8 +922,7 @@
               "preset": "asleep"
             }
           ]
-        },
-        "writable": true
+        }
       }
     }
   },

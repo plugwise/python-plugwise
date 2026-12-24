@@ -104,3 +104,59 @@ def test_schedule_errors_can_be_copied():
         )
     with pytest.raises(InvalidScheduleError):
         merge_days([], {"monday": [{"at": "07:00", "preset": "home"}]})
+
+
+def test_read_days_can_be_written_back():
+    """Test that a day as read, with heating and cooling setpoints, can be written back."""
+    slots = [
+        {"start": "mo 07:00", "end": "sa 23:00", "preset": "home"},
+        {
+            "start": "sa 23:00",
+            "end": "mo 07:00",
+            "heating_setpoint": 18.5,
+            "cooling_setpoint": 23.5,
+        },
+    ]
+    saturday = schedule_days(slots)["saturday"]
+    assert saturday == [
+        {"at": "23:00", "heating_setpoint": 18.5, "cooling_setpoint": 23.5}
+    ]
+    assert merge_days(slots, {"saturday": saturday}) == slots
+
+
+def test_written_days_have_no_gaps():
+    """Test that each written slot ends where the next one starts."""
+    slots = merge_days(
+        [],
+        {
+            "monday": [{"at": "07:00", "preset": "home"}],
+            "thursday": [{"at": "22:00", "setpoint": 16.0}],
+        },
+    )
+    assert [(slot["start"], slot["end"]) for slot in slots] == [
+        ("mo 07:00", "th 22:00"),
+        ("th 22:00", "mo 07:00"),
+    ]
+    assert not_writable_reason(slots) is None
+
+
+@pytest.mark.parametrize(
+    ("point", "cooling", "reason"),
+    [
+        ({"heating_setpoint": 18.0, "cooling_setpoint": 24.0}, False, "no_cooling"),
+        (
+            {"heating_setpoint": 24.0, "cooling_setpoint": 18.0},
+            True,
+            "heating_above_cooling",
+        ),
+        ({"heating_setpoint": 18.0, "cooling_setpoint": 40.0}, True, "setpoint_range"),
+        ({"heating_setpoint": 18.0}, True, "preset_or_setpoint"),
+        ({"cooling_setpoint": 24.0, "setpoint": 20.0}, True, "preset_or_setpoint"),
+    ],
+)
+def test_heating_and_cooling_setpoints_are_checked(point, cooling, reason):
+    """Test that a heating and cooling pair is refused when it cannot be stored."""
+    days = {"monday": [{"at": "07:00", "preset": "home"}, {"at": "22:00", **point}]}
+    with pytest.raises(InvalidScheduleError) as err:
+        merge_days([], days, cooling)
+    assert err.value.reason == reason

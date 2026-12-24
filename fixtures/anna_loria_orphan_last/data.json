@@ -14,7 +14,6 @@
     "notifications": {},
     "schedules": {
       "68640693f6a445a5993389c636a84435": {
-        "active": true,
         "days": {
           "friday": [
             {
@@ -88,11 +87,9 @@
           ]
         },
         "name": "VAKANTIE (winter)",
-        "writable": true,
         "zones": []
       },
       "6cfc8d79f7164cd5b0e5d7a8e8d217c3": {
-        "active": true,
         "days": {
           "friday": [
             {
@@ -166,11 +163,9 @@
           ]
         },
         "name": "KOELEN",
-        "writable": true,
         "zones": []
       },
       "86e18430fa3f49a3a7e89557af183ccb": {
-        "active": true,
         "days": {
           "friday": [
             {
@@ -272,11 +267,9 @@
           ]
         },
         "name": "VERWARMEN",
-        "writable": true,
         "zones": []
       },
       "d4e04f5167ab43348e00c0a45b50a2bb": {
-        "active": true,
         "days": {
           "friday": [
             {
@@ -378,7 +371,6 @@
           ]
         },
         "name": "Verwarmen@9-23u",
-        "writable": true,
         "zones": [
           "fa70e08550c94de3a34feb27ecf31421"
         ]

@@ -87,7 +87,6 @@
     "notifications": {},
     "schedules": {
       "a36b5218575a42809dc3748377d160f9": {
-        "active": true,
         "days": {
           "friday": [
             {
@@ -201,13 +200,11 @@
           ]
         },
         "name": "Normaal",
-        "writable": true,
         "zones": [
           "c34c6864216446528e95d88985e714cc"
         ]
       },
       "d28edc40489b436e80888fa1490c77a5": {
-        "active": true,
         "days": {
           "friday": [],
           "monday": [
@@ -228,7 +225,6 @@
           "wednesday": []
         },
         "name": "Test",
-        "writable": true,
         "zones": []
       }
     },

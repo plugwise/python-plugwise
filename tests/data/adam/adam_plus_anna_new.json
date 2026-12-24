@@ -246,7 +246,6 @@
     "schedules": {
       "ebe3e57ec41d4d8faa927ca85c95b747": {
         "name": "Badkamer",
-        "active": true,
         "zones": [],
         "days": {
           "monday": [
@@ -319,12 +318,10 @@
               "preset": "asleep"
             }
           ]
-        },
-        "writable": true
+        }
       },
       "e497d6c3572540008daa9d3ec9d500cd": {
         "name": "Vakantie",
-        "active": true,
         "zones": [],
         "days": {
           "monday": [
@@ -369,12 +366,10 @@
               "setpoint": 15.0
             }
           ]
-        },
-        "writable": true
+        }
       },
       "24df4dace79a4c42a0f4750ce65d84cb": {
         "name": "Weekschema",
-        "active": true,
         "zones": [
           "f2bf9048bef64cc5b6d5110154e33c81"
         ],
@@ -477,12 +472,10 @@
               "preset": "asleep"
             }
           ]
-        },
-        "writable": true
+        }
       },
       "6b309e6df44c4e9a9f0014437843fa9a": {
         "name": "Test",
-        "active": true,
         "zones": [],
         "days": {
           "monday": [
@@ -555,8 +548,7 @@
               "preset": "home"
             }
           ]
-        },
-        "writable": true
+        }
       }
     }
   },

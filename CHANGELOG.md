@@ -2,15 +2,13 @@
 
 ## Ongoing
 
-- The weekly schedules in the gateway data now list switch points per day, from `monday` to `sunday`, in place of time slots. Each switch point has a time (`at`) and a preset or a setpoint, or on a cooling system a heating and a cooling setpoint. A schedule also says whether it can be written (`writable`).
-- Replace `set_schedule` with `set_schedule_days`, which changes only the days it is given and keeps the others. Called with only a name, it renames the schedule.
-- `create_schedule` now takes the switch points per day. A switch point you write holds a preset or a setpoint, and heating and cooling setpoints already on the gateway are kept.
-- A schedule write is refused with `InvalidScheduleError` when the switch points are not valid, and with `ScheduleNotWritableError` when the schedule on the gateway holds something a rewrite would lose. Both carry a `reason`.
+Weekly schedules, the work of v1.18.0 (withdrawn) via PRs [#943](https://github.com/plugwise/python-plugwise/pull/943) and [#956](https://github.com/plugwise/python-plugwise/pull/956), reworked to switch points per day as proposed in PR [#960](https://github.com/plugwise/python-plugwise/pull/960), contributed by @MartvanMale:
 
+- Add the weekly schedules to the gateway data, with their name, zones and switch points per day from `monday` to `sunday`. A switch point has a time (`at`) and a preset, a setpoint, or on a gateway that can cool a heating and a cooling setpoint. Each switch point applies until the next one, so a schedule has no gaps.
+- Add `set_schedule_days`, which replaces the switch points of the days it is given and keeps the other days, `rename_schedule`, `create_schedule` and `delete_schedule`. A new schedule is attached to no zone. What is read from a day can be written back unchanged.
+- A schedule write is refused with `InvalidScheduleError` when the switch points are not valid, and with `ScheduleNotWritableError` when the schedule on the gateway holds something a rewrite would lose, such as a gap made outside the Plugwise app. Both carry a `reason`. Invalid input is refused before anything is sent to the gateway.
 - Fix switching a schedule on or off sending the schedule's settings to another rule that shares its name, such as a preset rule. A name that belongs only to another rule is now refused. This affected both current and legacy gateways.
 - Switching a schedule on also makes it active, so a schedule that was inactive starts running. Switching on a schedule that is already attached no longer adds its zone a second time.
-- Add `set_schedule`, `create_schedule` and `delete_schedule` to change, rename, add and remove weekly schedules. A new schedule is active and attached to no zone.
-- Add the weekly schedules, with their name, zones and time slots, to the gateway data. The slots are listed in week order, starting on Monday.
 
 ## v1.17.2
 

@@ -93,7 +93,6 @@
     "schedules": {
       "d28edc40489b436e80888fa1490c77a5": {
         "name": "Test",
-        "active": true,
         "zones": [],
         "days": {
           "monday": [
@@ -113,12 +112,10 @@
           "friday": [],
           "saturday": [],
           "sunday": []
-        },
-        "writable": true
+        }
       },
       "a36b5218575a42809dc3748377d160f9": {
         "name": "Normaal",
-        "active": true,
         "zones": [
           "c34c6864216446528e95d88985e714cc"
         ],
@@ -233,8 +230,7 @@
               "preset": "asleep"
             }
           ]
-        },
-        "writable": true
+        }
       }
     }
   },

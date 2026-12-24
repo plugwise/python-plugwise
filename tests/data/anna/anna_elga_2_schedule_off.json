@@ -143,7 +143,6 @@
     "schedules": {
       "40e484ccfd644f1fa8b82f669091144a": {
         "name": "Thermostat schedule",
-        "active": true,
         "zones": [],
         "days": {
           "monday": [
@@ -216,8 +215,7 @@
               "preset": "asleep"
             }
           ]
-        },
-        "writable": true
+        }
       }
     }
   }

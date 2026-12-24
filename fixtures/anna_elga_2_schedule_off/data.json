@@ -138,7 +138,6 @@
     "notifications": {},
     "schedules": {
       "40e484ccfd644f1fa8b82f669091144a": {
-        "active": true,
         "days": {
           "friday": [
             {
@@ -212,7 +211,6 @@
           ]
         },
         "name": "Thermostat schedule",
-        "writable": true,
         "zones": []
       }
     },

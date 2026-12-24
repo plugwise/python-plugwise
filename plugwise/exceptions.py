@@ -50,9 +50,11 @@ class XMLDataMissingError(PlugwiseException):
 SCHEDULE_ERRORS = {
     "duplicate_time": "a day has two switch points at the same time. Give each switch point on a day its own time.",
     "gap": "a time slot ends before the next one starts. Change the schedule in the Plugwise app.",
+    "heating_above_cooling": "a heating setpoint is above its cooling setpoint. Give the cooling setpoint the higher value.",
     "invalid_time": "a switch point time is not written as HH:MM. Use a time such as 07:15.",
+    "no_cooling": "the gateway cannot cool, so a switch point cannot have a heating and a cooling setpoint. Use a preset or a setpoint.",
     "other_settings": "it holds settings other than a preset or a setpoint. Change the schedule in the Plugwise app.",
-    "preset_or_setpoint": "a switch point needs a time and either a preset or a setpoint. Give each switch point one of the two.",
+    "preset_or_setpoint": "a switch point needs a time and either a preset, a setpoint, or a heating and a cooling setpoint. Give each switch point one of these.",
     "setpoint_range": f"a setpoint is outside the allowed range. Use a value between {MIN_SETPOINT:g} and {MAX_SETPOINT:g}.",
     "too_few_points": "a schedule needs at least two switch points in the week. Add a switch point.",
     "unknown_day": "a day is not one of monday to sunday. Use the English day names in lower case.",

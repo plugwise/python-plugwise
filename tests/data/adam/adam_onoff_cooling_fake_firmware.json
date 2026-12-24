@@ -91,7 +91,6 @@
     "schedules": {
       "09314e39f2bd416a889cc6b65b9c0209": {
         "name": "Opstaan weekdag",
-        "active": true,
         "zones": [],
         "days": {
           "monday": [
@@ -151,12 +150,10 @@
               "preset": "asleep"
             }
           ]
-        },
-        "writable": true
+        }
       },
       "4fed3d61217a408bbee54d56595cd379": {
         "name": "Werkdag schema",
-        "active": true,
         "zones": [
           "fa5fa6b34f6b40a0972988b20e888ed4",
           "a562019b0b1f47a4bde8ebe3dbe3e8a9",
@@ -258,12 +255,10 @@
               "preset": "asleep"
             }
           ]
-        },
-        "writable": true
+        }
       },
       "cad46f09817f4fcf82de44d0a49cf73c": {
         "name": "Weekend",
-        "active": true,
         "zones": [],
         "days": {
           "monday": [],
@@ -291,8 +286,7 @@
               "preset": "asleep"
             }
           ]
-        },
-        "writable": true
+        }
       }
     }
   },

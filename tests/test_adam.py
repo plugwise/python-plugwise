@@ -5,6 +5,7 @@ import copy
 from unittest.mock import patch
 
 from plugwise.helper import rule_slots
+from plugwise.schedule import not_writable_reason
 import pytest
 
 from aiohttp import ClientPayloadError
@@ -42,7 +43,7 @@ async def _rename(api, rule_id, name):
     """Rename a schedule, with the cached rules standing in for the gateway's."""
     # pylint: disable-next=protected-access
     with patch.object(api._smile_api, "full_xml_update"):
-        await api.set_schedule_days(rule_id, name=name)
+        await api.rename_schedule(rule_id, name)
 
 
 def _rules_replaced(smile, rule_stays=True):
@@ -143,7 +144,7 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         schedule = gateway["schedules"]["24df4dace79a4c42a0f4750ce65d84cb"]
         assert schedule["name"] == "Weekschema"
         assert schedule["zones"] == ["f2bf9048bef64cc5b6d5110154e33c81"]
-        assert schedule["writable"]
+        assert set(schedule) == {"name", "zones", "days"}
         assert {"at": "21:30", "preset": "asleep"} in schedule["days"]["sunday"]
         assert {"at": "07:15", "setpoint": 18.5} in schedule["days"]["monday"]
         assert list(schedule["days"]) == [
@@ -165,6 +166,11 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
             # pylint: disable-next=protected-access
             return api._smile_api._schedule_rules()["24df4dace79a4c42a0f4750ce65d84cb"]
 
+        def writable():
+            """Return whether Weekschema can be written back unchanged."""
+            rule = tree.find('rule[@id="24df4dace79a4c42a0f4750ce65d84cb"]')
+            return not_writable_reason(rule_slots(rule)) is None
+
         # Settings beyond a preset or setpoint are shown, but the schedule is not writable
         # pylint: disable-next=protected-access
         tree = api._smile_api._domain_objects
@@ -174,7 +180,7 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         assert {"at": "21:30", "presence": "true", "preset": "asleep"} in weekschema()[
             "days"
         ]["tuesday"]
-        assert not weekschema()["writable"]
+        assert not writable()
         # A slot without a readable start is left out and makes the schedule not writable
         first_when = tree.find(
             'rule[@id="24df4dace79a4c42a0f4750ce65d84cb"]/directives/when'
@@ -182,9 +188,9 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         del first_when.attrib["presence"]
         first_when.set("time", "tu 21:30:00")
         assert "21:30" not in [p["at"] for p in weekschema()["days"]["tuesday"]]
-        assert not weekschema()["writable"]
+        assert not writable()
         first_when.set("time", "[tu 21:30,we 07:15)")
-        assert weekschema()["writable"]
+        assert writable()
         # A setpoint that is not a finite number is kept as text
         setpoint_then = tree.find(
             'rule[@id="24df4dace79a4c42a0f4750ce65d84cb"]/directives/when/then[@setpoint]'
@@ -194,9 +200,9 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
             setpoint_then.set("setpoint", text)
             points = [p for day in weekschema()["days"].values() for p in day]
             assert text in [point.get("setpoint") for point in points]
-            assert not weekschema()["writable"]
+            assert not writable()
         setpoint_then.set("setpoint", original_setpoint)
-        assert weekschema()["writable"]
+        assert writable()
 
         assert await self.tinker_preset_temperature(
             api, "f2bf9048bef64cc5b6d5110154e33c81"
@@ -552,7 +558,8 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         )
         for attribute, value in attributes.items():
             target.set(attribute, value)
-        assert not smile._schedule_rules()[BATHROOM_RULE]["writable"]  # pylint: disable=protected-access
+        rule = tree.find(f'rule[@id="{BATHROOM_RULE}"]')
+        assert not_writable_reason(rule_slots(rule)) == reason
 
         with (
             patch.object(smile, "full_xml_update"),
@@ -563,10 +570,10 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
             assert err.value.reason == reason
             request.assert_not_called()
             # Nothing to change sends nothing
-            await api.set_schedule_days(BATHROOM_RULE)
+            await api.set_schedule_days(BATHROOM_RULE, {})
             request.assert_not_called()
             # A rename leaves the time slots alone
-            await api.set_schedule_days(BATHROOM_RULE, name="Bad")
+            await api.rename_schedule(BATHROOM_RULE, "Bad")
         sent = request.call_args.kwargs["data"]
         assert "<name><![CDATA[Bad]]></name>" in sent
         assert "<directives>" not in sent
@@ -643,7 +650,7 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
             refresh.side_effect = read_rules
             # A rename and a create both check the name against the gateway again
             with pytest.raises(pw_exceptions.PlugwiseError):
-                await api.set_schedule_days(other_rule, name="Nieuw")
+                await api.rename_schedule(other_rule, "Nieuw")
             with pytest.raises(pw_exceptions.PlugwiseError):
                 await api.create_schedule("Nieuw", DAYS)
         assert refresh.await_count == 2
@@ -662,7 +669,8 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         with patch.object(
             smile, "call_request", side_effect=_rules_replaced(smile, rule_stays)
         ):
-            await api.set_schedule_days(BATHROOM_RULE, DAYS, name="Bad")
+            await api.set_schedule_days(BATHROOM_RULE, DAYS)
+            await api.rename_schedule(BATHROOM_RULE, "Bad")
             tree = smile._domain_objects  # pylint: disable=protected-access
             rule = tree.find(f'rule[@id="{BATHROOM_RULE}"]')
             assert (rule is not None) is rule_stays

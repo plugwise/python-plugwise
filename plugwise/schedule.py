@@ -23,10 +23,16 @@ from plugwise.exceptions import InvalidScheduleError, ScheduleNotWritableError
 
 MINUTES_PER_DAY = 24 * 60
 MINUTES_PER_WEEK = 7 * MINUTES_PER_DAY
-CLOCK = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
+# ASCII only, so a time with other digits cannot slip past the duplicate check
+CLOCK = re.compile(r"([01]\d|2[0-3]):[0-5]\d", re.ASCII)
 SETPOINT_KEYS = ("setpoint", "heating_setpoint", "cooling_setpoint")
-# Heating and cooling setpoints are kept on a rewrite, but a new switch point cannot set them
 WRITABLE_KEYS = frozenset({"start", "end", "preset", *SETPOINT_KEYS})
+# The settings a switch point can hold besides its time
+POINT_SETTINGS = (
+    frozenset({"preset"}),
+    frozenset({"setpoint"}),
+    frozenset({"heating_setpoint", "cooling_setpoint"}),
+)
 
 type Points = dict[int, ScheduleSlot]
 
@@ -61,13 +67,15 @@ def check_writable(slots: list[ScheduleSlot]) -> None:
 
 
 def merge_days(
-    current: list[ScheduleSlot], days: dict[str, list[dict[str, Any]]]
+    current: list[ScheduleSlot],
+    days: dict[str, list[dict[str, Any]]],
+    cooling: bool = True,
 ) -> list[ScheduleSlot]:
     """Replace the given days' switch points and return the slots to write.
 
     Days that are not given keep their switch points.
     """
-    check_days(days)
+    check_days(days, cooling)
     replaced = {SCHEDULE_WEEKDAYS.index(day) for day in days}
     points = {
         minute: settings
@@ -93,8 +101,11 @@ def merge_days(
     ]
 
 
-def check_days(days: dict[str, list[dict[str, Any]]]) -> None:
-    """Raise when the given days hold a switch point the gateway cannot store."""
+def check_days(days: dict[str, list[dict[str, Any]]], cooling: bool = True) -> None:
+    """Raise when the given days hold a switch point the gateway cannot store.
+
+    Heating and cooling setpoints are only accepted on a gateway that can cool.
+    """
     if not isinstance(days, dict):
         raise InvalidScheduleError("unknown_day")
     for day, entries in days.items():
@@ -104,25 +115,31 @@ def check_days(days: dict[str, list[dict[str, Any]]]) -> None:
             raise InvalidScheduleError("preset_or_setpoint")
         times = []
         for entry in entries:
-            _check_point(entry)
+            _check_point(entry, cooling)
             times.append(entry["at"])
         if len(times) != len(set(times)):
             raise InvalidScheduleError("duplicate_time")
 
 
-def _check_point(entry: Any) -> None:
-    """Raise when a switch point is not a time with one preset or one setpoint."""
+def _check_point(entry: Any, cooling: bool) -> None:
+    """Raise when a switch point is not a time with a preset, a setpoint, or a heating and cooling setpoint."""
     if not isinstance(entry, dict):
         raise InvalidScheduleError("preset_or_setpoint")
     at = entry.get("at")
     if not isinstance(at, str) or not CLOCK.fullmatch(at):
         raise InvalidScheduleError("invalid_time")
-    if set(entry) not in ({"at", "preset"}, {"at", "setpoint"}):
+    settings = frozenset(entry) - {"at"}
+    if settings not in POINT_SETTINGS:
         raise InvalidScheduleError("preset_or_setpoint")
     if "preset" in entry and entry["preset"] not in SCHEDULE_PRESETS:
         raise InvalidScheduleError("unknown_preset")
-    if "setpoint" in entry and not _in_range(entry["setpoint"]):
+    if not all(_in_range(entry[key]) for key in settings & set(SETPOINT_KEYS)):
         raise InvalidScheduleError("setpoint_range")
+    if "cooling_setpoint" in settings:
+        if not cooling:
+            raise InvalidScheduleError("no_cooling")
+        if entry["heating_setpoint"] > entry["cooling_setpoint"]:
+            raise InvalidScheduleError("heating_above_cooling")
 
 
 def _points(slots: list[ScheduleSlot]) -> Points:

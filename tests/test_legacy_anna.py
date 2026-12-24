@@ -40,6 +40,7 @@ class TestPlugwiseAnna(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         days = {"monday": [{"at": "07:00", "preset": "home"}]}
         for call in (
             api.set_schedule_days("rule", days),
+            api.rename_schedule("rule", "New"),
             api.create_schedule("New", days),
             api.delete_schedule("rule"),
         ):

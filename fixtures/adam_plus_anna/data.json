@@ -145,7 +145,6 @@
     },
     "schedules": {
       "12f68057511a4445a162fb307d437cf1": {
-        "active": true,
         "days": {
           "friday": [
             {
@@ -247,7 +246,6 @@
           ]
         },
         "name": "Weekschema",
-        "writable": true,
         "zones": [
           "009490cc2f674ce6b576863fbb64f867"
         ]

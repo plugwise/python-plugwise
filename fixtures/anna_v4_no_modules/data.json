@@ -14,7 +14,6 @@
     "notifications": {},
     "schedules": {
       "51a1ee93578f426e9077933150816c9c": {
-        "active": true,
         "days": {
           "friday": [
             {
@@ -128,11 +127,9 @@
           ]
         },
         "name": "Standaard",
-        "writable": true,
         "zones": []
       },
       "971128b62a0b4bd0880162ccdc4eb2c7": {
-        "active": true,
         "days": {
           "friday": [
             {
@@ -168,7 +165,6 @@
           ]
         },
         "name": "Thuiswerken",
-        "writable": true,
         "zones": []
       }
     },

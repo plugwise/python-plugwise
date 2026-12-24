@@ -148,7 +148,6 @@
     ],
     "schedules": {
       "24df4dace79a4c42a0f4750ce65d84cb": {
-        "active": true,
         "days": {
           "friday": [
             {
@@ -250,13 +249,11 @@
           ]
         },
         "name": "Weekschema",
-        "writable": true,
         "zones": [
           "f2bf9048bef64cc5b6d5110154e33c81"
         ]
       },
       "6b309e6df44c4e9a9f0014437843fa9a": {
-        "active": true,
         "days": {
           "friday": [
             {
@@ -330,11 +327,9 @@
           ]
         },
         "name": "Test",
-        "writable": true,
         "zones": []
       },
       "e497d6c3572540008daa9d3ec9d500cd": {
-        "active": true,
         "days": {
           "friday": [
             {
@@ -380,11 +375,9 @@
           ]
         },
         "name": "Vakantie",
-        "writable": true,
         "zones": []
       },
       "ebe3e57ec41d4d8faa927ca85c95b747": {
-        "active": true,
         "days": {
           "friday": [
             {
@@ -458,7 +451,6 @@
           ]
         },
         "name": "Badkamer",
-        "writable": true,
         "zones": []
       }
     },

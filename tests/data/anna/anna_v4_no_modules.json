@@ -19,7 +19,6 @@
     "schedules": {
       "51a1ee93578f426e9077933150816c9c": {
         "name": "Standaard",
-        "active": true,
         "zones": [],
         "days": {
           "monday": [
@@ -132,12 +131,10 @@
               "preset": "asleep"
             }
           ]
-        },
-        "writable": true
+        }
       },
       "971128b62a0b4bd0880162ccdc4eb2c7": {
         "name": "Thuiswerken",
-        "active": true,
         "zones": [],
         "days": {
           "monday": [
@@ -172,8 +169,7 @@
           ],
           "saturday": [],
           "sunday": []
-        },
-        "writable": true
+        }
       }
     }
   }

@@ -53,7 +53,7 @@ from plugwise.constants import (
     ThermoLoc,
     ToggleNameType,
 )
-from plugwise.schedule import not_writable_reason, schedule_days
+from plugwise.schedule import schedule_days
 from plugwise.util import (
     check_model,
     collect_power_values,
@@ -1154,16 +1154,13 @@ class SmileHelper(SmileCommon):
             if rule.find(locator) is None or rule.find("directives") is None:
                 continue
 
-            slots = rule_slots(rule)
             schedules[rule.get("id")] = {
                 "name": rule.findtext("name", ""),
-                "active": rule.findtext("active") == "true",
                 "zones": [
                     location.get("id")
                     for location in rule.findall("contexts/context/zone/location")
                 ],
-                "days": schedule_days(slots),
-                "writable": not_writable_reason(slots) is None,
+                "days": schedule_days(rule_slots(rule)),
             }
 
         return schedules

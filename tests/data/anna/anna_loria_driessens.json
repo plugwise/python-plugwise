@@ -20,7 +20,6 @@
     "schedules": {
       "d4e04f5167ab43348e00c0a45b50a2bb": {
         "name": "Verwarmen@9-23u",
-        "active": true,
         "zones": [
           "fa70e08550c94de3a34feb27ecf31421"
         ],
@@ -123,12 +122,10 @@
               "preset": "asleep"
             }
           ]
-        },
-        "writable": true
+        }
       },
       "68640693f6a445a5993389c636a84435": {
         "name": "VAKANTIE (winter)",
-        "active": true,
         "zones": [],
         "days": {
           "monday": [
@@ -201,12 +198,10 @@
               "setpoint": 15.0
             }
           ]
-        },
-        "writable": true
+        }
       },
       "86e18430fa3f49a3a7e89557af183ccb": {
         "name": "VERWARMEN",
-        "active": true,
         "zones": [],
         "days": {
           "monday": [
@@ -307,12 +302,10 @@
               "preset": "asleep"
             }
           ]
-        },
-        "writable": true
+        }
       },
       "6cfc8d79f7164cd5b0e5d7a8e8d217c3": {
         "name": "KOELEN",
-        "active": true,
         "zones": [],
         "days": {
           "monday": [
@@ -385,8 +378,7 @@
               "preset": "asleep"
             }
           ]
-        },
-        "writable": true
+        }
       }
     }
   },

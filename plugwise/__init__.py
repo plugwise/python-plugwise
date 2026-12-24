@@ -392,16 +392,22 @@ class Smile(SmileComm):
             ) from exc  # pragma no cover
 
     async def set_schedule_days(
-        self,
-        rule_id: str,
-        days: dict[str, list[SwitchPoint]] | None = None,
-        name: str | None = None,
+        self, rule_id: str, days: dict[str, list[SwitchPoint]]
     ) -> None:
-        """Replace the switch points of the given days, and rename the schedule when a name is given."""
+        """Replace the switch points of the given days, keeping the other days."""
         try:
-            await self._smile_api.set_schedule_days(rule_id, days, name=name)
+            await self._smile_api.set_schedule_days(rule_id, days)
         except ConnectionFailedError as exc:
             raise ConnectionFailedError(f"Failed to set schedule: {str(exc)}") from exc
+
+    async def rename_schedule(self, rule_id: str, name: str) -> None:
+        """Give a schedule a new name."""
+        try:
+            await self._smile_api.rename_schedule(rule_id, name)
+        except ConnectionFailedError as exc:
+            raise ConnectionFailedError(
+                f"Failed to rename schedule: {str(exc)}"
+            ) from exc
 
     async def create_schedule(
         self, name: str, days: dict[str, list[SwitchPoint]]

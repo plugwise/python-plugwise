@@ -19,7 +19,6 @@
     "schedules": {
       "6bae86c6a4ee44038393abb51c2dfe02": {
         "name": "standaard",
-        "active": true,
         "zones": [
           "c784ee9fdab44e1395b8dee7d7a497d5"
         ],
@@ -81,8 +80,7 @@
               "preset": "asleep"
             }
           ]
-        },
-        "writable": true
+        }
       }
     }
   },

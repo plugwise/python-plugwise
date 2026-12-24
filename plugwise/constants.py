@@ -649,10 +649,8 @@ class ScheduleData(TypedDict):
     """A weekly schedule, one per schedule rule on the gateway."""
 
     name: str
-    active: bool
     zones: list[str]
     days: dict[str, list[SwitchPoint]]
-    writable: bool
 
 
 class GwEntityData(TypedDict, total=False):
