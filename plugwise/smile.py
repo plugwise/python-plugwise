@@ -669,22 +669,26 @@ class SmileAPI(SmileData):
         Determined from - DOMAIN_OBJECTS.
         Used in HA Core to set the hvac_mode: in practice switch between schedule on - off.
         """
-        await self._refresh_stale_rules()
         state = self._normalize_schedule_state(state)
         if name == OFF:
             state = STATE_OFF
-        name = self._resolve_schedule_name(loc_id, name)
-        if name is None:
-            return
-        schedule_rule_id = self._schedule_rule_id_by_name(name, loc_id)
-        if not self._schedule_state_needs_update(loc_id, name, state, schedule_rule_id):
-            return
+        # The request carries the schedule's name, so a rename must not run in between
+        async with self._schedule_lock:
+            await self._refresh_stale_rules()
+            name = self._resolve_schedule_name(loc_id, name)
+            if name is None:
+                return
+            schedule_rule_id = self._schedule_rule_id_by_name(name, loc_id)
+            if not self._schedule_state_needs_update(
+                loc_id, name, state, schedule_rule_id
+            ):
+                return
 
-        data = self._schedule_rule_data(loc_id, name, state, schedule_rule_id)
-        uri = f"{RULES};id={schedule_rule_id}"
-        await self.call_request(uri, method="put", data=data)
-        self._schedule_old_states[loc_id][name] = state
-        self._update_cached_schedule_activity(schedule_rule_id, state)
+            data = self._schedule_rule_data(loc_id, name, state, schedule_rule_id)
+            uri = f"{RULES};id={schedule_rule_id}"
+            await self.call_request(uri, method="put", data=data)
+            self._schedule_old_states[loc_id][name] = state
+            self._update_cached_schedule_activity(schedule_rule_id, state)
 
     def _normalize_schedule_state(self, state: int | str | None) -> str:
         """Validate and normalize a requested schedule state."""

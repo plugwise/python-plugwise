@@ -2,7 +2,7 @@
 
 import asyncio
 import copy
-from unittest.mock import patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from plugwise.helper import rule_slots
 from plugwise.schedule import not_writable_reason
@@ -619,6 +619,18 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
             await api.create_schedule("Nieuw", DAYS)
             with pytest.raises(pw_exceptions.PlugwiseError):
                 await api.create_schedule("Nieuw", DAYS)
+
+        await api.close_connection()
+        await self.disconnect(server, client)
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("method", ["put", "post", "delete"])
+    async def test_adam_rejected_write_raises(self, method):
+        """Test that a write the gateway rejects raises, even with an XML body."""
+        server, api, client = await self._connect_for_schedule_writes()
+        resp = MagicMock(status=500, text=AsyncMock(return_value="<errors/>"))
+        with pytest.raises(pw_exceptions.ResponseError):
+            await api._request_validate(resp, method)  # pylint: disable=protected-access
 
         await api.close_connection()
         await self.disconnect(server, client)
