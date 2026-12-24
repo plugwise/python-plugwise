@@ -1,5 +1,12 @@
 # Changelog
 
+## Ongoing
+
+- Fix switching a schedule on or off sending the schedule's settings to another rule that shares its name, such as a preset rule. A name that belongs only to another rule is now refused. This affected both current and legacy gateways.
+- Switching a schedule on also makes it active, so a schedule that was inactive starts running. Switching on a schedule that is already attached no longer adds its zone a second time.
+- Add `set_schedule`, `create_schedule` and `delete_schedule` to change, rename, add and remove weekly schedules. A new schedule is active and attached to no zone.
+- Add the weekly schedules, with their name, zones and time slots, to the gateway data. The slots are listed in week order, starting on Monday.
+
 ## v1.17.2
 
 - v1.18.0 has been withdrawn from PyPI and its changes (weekly schedules via PR [#943](https://github.com/plugwise/python-plugwise/pull/943), PRs [#956](https://github.com/plugwise/python-plugwise/pull/956) and [#957](https://github.com/plugwise/python-plugwise/pull/957)) are reverted on main, which continues from v1.17.2. As a withdrawn version cannot be uploaded again, the 1.18 line is skipped; the weekly schedules are planned to return in a later release.
