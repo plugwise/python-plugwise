@@ -643,6 +643,9 @@ type ScheduleSlot = dict[str, str | float]
 # "at" holds the time, as "07:15", the other keys the settings from that time on:
 # a preset or a setpoint, or on a cooling system also heating and cooling setpoints
 type SwitchPoint = dict[str, str | float]
+# A switch point shown as a block until the next one, for a calendar: "start_day",
+# "start", "end_day" and "end", with the switch point's settings
+type ScheduleBlock = dict[str, str | float]
 
 
 class ScheduleData(TypedDict):

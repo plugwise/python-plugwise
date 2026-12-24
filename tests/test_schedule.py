@@ -7,7 +7,12 @@ import pickle
 from plugwise.constants import SCHEDULE_TAG
 from plugwise.exceptions import InvalidScheduleError, ScheduleNotWritableError
 from plugwise.helper import rule_slots
-from plugwise.schedule import merge_days, not_writable_reason, schedule_days
+from plugwise.schedule import (
+    merge_days,
+    not_writable_reason,
+    schedule_blocks,
+    schedule_days,
+)
 import pytest
 
 from defusedxml import ElementTree as etree
@@ -160,3 +165,68 @@ def test_heating_and_cooling_setpoints_are_checked(point, cooling, reason):
     with pytest.raises(InvalidScheduleError) as err:
         merge_days([], days, cooling)
     assert err.value.reason == reason
+
+
+def test_blocks_run_from_one_switch_point_to_the_next():
+    """Test that blocks cross midnight and the last one runs into next week."""
+    days = schedule_days(
+        [
+            {"start": "mo 07:00", "end": "mo 23:00", "preset": "home"},
+            {"start": "mo 23:00", "end": "sa 08:30", "preset": "asleep"},
+            {
+                "start": "sa 08:30",
+                "end": "mo 07:00",
+                "heating_setpoint": 18.5,
+                "cooling_setpoint": 23.5,
+            },
+        ]
+    )
+    assert schedule_blocks(days) == [
+        {
+            "start_day": "monday",
+            "start": "07:00",
+            "end_day": "monday",
+            "end": "23:00",
+            "preset": "home",
+        },
+        {
+            "start_day": "monday",
+            "start": "23:00",
+            "end_day": "saturday",
+            "end": "08:30",
+            "preset": "asleep",
+        },
+        {
+            "start_day": "saturday",
+            "start": "08:30",
+            "end_day": "monday",
+            "end": "07:00",
+            "heating_setpoint": 18.5,
+            "cooling_setpoint": 23.5,
+        },
+    ]
+
+
+def test_blocks_of_short_schedules():
+    """Test that one switch point is a whole week and no switch points are no blocks."""
+    assert schedule_blocks({"friday": [{"at": "10:00", "setpoint": 15.0}]}) == [
+        {
+            "start_day": "friday",
+            "start": "10:00",
+            "end_day": "friday",
+            "end": "10:00",
+            "setpoint": 15.0,
+        }
+    ]
+    assert not schedule_blocks({"monday": []})
+
+
+def test_blocks_of_every_captured_schedule_cover_the_week():
+    """Test that the blocks of each captured schedule join up without gaps."""
+    for slots in _userdata_schedules():
+        blocks = schedule_blocks(schedule_days(slots))
+        for block, following in zip(blocks, blocks[1:] + blocks[:1], strict=True):
+            assert (block["end_day"], block["end"]) == (
+                following["start_day"],
+                following["start"],
+            )

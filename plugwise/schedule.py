@@ -16,6 +16,7 @@ from plugwise.constants import (
     SCHEDULE_POINT,
     SCHEDULE_PRESETS,
     SCHEDULE_WEEKDAYS,
+    ScheduleBlock,
     ScheduleSlot,
     SwitchPoint,
 )
@@ -44,6 +45,42 @@ def schedule_days(slots: list[ScheduleSlot]) -> dict[str, list[SwitchPoint]]:
         day, rest = divmod(minute, MINUTES_PER_DAY)
         days[SCHEDULE_WEEKDAYS[day]].append({"at": _clock(rest), **settings})
     return days
+
+
+def schedule_blocks(days: dict[str, list[SwitchPoint]]) -> list[ScheduleBlock]:
+    """Return a schedule's switch points as blocks with a start and an end, for display.
+
+    Each block runs from its switch point to the next one, so a block can cross
+    midnight and the last block of the week ends on the first switch point of the
+    next week. A schedule with one switch point is one block of a whole week.
+    The blocks are read-only: changes are written as switch points.
+    """
+    points = sorted(
+        (
+            (
+                SCHEDULE_WEEKDAYS.index(day) * MINUTES_PER_DAY
+                + _clock_minute(str(point["at"])),
+                point,
+            )
+            for day, day_points in days.items()
+            for point in day_points
+        ),
+        # Sort on the time alone; switch points are not comparable
+        key=lambda item: item[0],
+    )
+    blocks: list[ScheduleBlock] = []
+    for index, (minute, point) in enumerate(points):
+        end = points[(index + 1) % len(points)][0]
+        blocks.append(
+            {
+                "start_day": _weekday(minute),
+                "start": _clock(minute % MINUTES_PER_DAY),
+                "end_day": _weekday(end),
+                "end": _clock(end % MINUTES_PER_DAY),
+                **{key: value for key, value in point.items() if key != "at"},
+            }
+        )
+    return blocks
 
 
 def not_writable_reason(slots: list[ScheduleSlot]) -> str | None:
@@ -218,6 +255,11 @@ def _clock_minute(clock: str) -> int:
 def _clock(minute: int) -> str:
     """Convert minutes since midnight to "07:15"."""
     return f"{minute // 60:02d}:{minute % 60:02d}"
+
+
+def _weekday(minute: int) -> str:
+    """Return the day of minutes since Monday 00:00, as "monday"."""
+    return SCHEDULE_WEEKDAYS[minute // MINUTES_PER_DAY]
 
 
 def _notation(minute: int) -> str:
