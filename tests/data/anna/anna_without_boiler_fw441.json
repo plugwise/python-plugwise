@@ -89,7 +89,150 @@
       "outdoor_temperature": 8.31
     },
     "vendor": "Plugwise",
-    "wifi_mac_address": "D40FB200FA1D"
+    "wifi_mac_address": "D40FB200FA1D",
+    "schedules": {
+      "d28edc40489b436e80888fa1490c77a5": {
+        "name": "Test",
+        "zones": [],
+        "days": {
+          "monday": [
+            {
+              "at": "02:00",
+              "preset": "home"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "01:45",
+              "preset": "home"
+            }
+          ],
+          "wednesday": [],
+          "thursday": [],
+          "friday": [],
+          "saturday": [],
+          "sunday": []
+        }
+      },
+      "a36b5218575a42809dc3748377d160f9": {
+        "name": "Normaal",
+        "zones": [
+          "c34c6864216446528e95d88985e714cc"
+        ],
+        "days": {
+          "monday": [
+            {
+              "at": "06:30",
+              "setpoint": 18.0
+            },
+            {
+              "at": "09:00",
+              "preset": "home"
+            },
+            {
+              "at": "17:00",
+              "preset": "home"
+            },
+            {
+              "at": "21:00",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "06:30",
+              "setpoint": 18.0
+            },
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "17:00",
+              "preset": "home"
+            },
+            {
+              "at": "21:00",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "06:30",
+              "setpoint": 18.0
+            },
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "17:00",
+              "preset": "home"
+            },
+            {
+              "at": "21:00",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "06:30",
+              "setpoint": 18.0
+            },
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "17:00",
+              "preset": "home"
+            },
+            {
+              "at": "21:00",
+              "preset": "asleep"
+            }
+          ],
+          "friday": [
+            {
+              "at": "06:30",
+              "setpoint": 18.0
+            },
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "17:00",
+              "preset": "home"
+            },
+            {
+              "at": "21:00",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "09:00",
+              "preset": "home"
+            },
+            {
+              "at": "21:00",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "09:00",
+              "preset": "home"
+            },
+            {
+              "at": "21:00",
+              "preset": "asleep"
+            }
+          ]
+        }
+      }
+    }
   },
   "c46b4794d28149699eacf053deedd003": {
     "binary_sensors": {

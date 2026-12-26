@@ -130,6 +130,106 @@
     "model_id": "smile_thermo",
     "name": "Smile Anna",
     "notifications": {},
+    "schedules": {
+      "40e484ccfd644f1fa8b82f669091144a": {
+        "days": {
+          "friday": [
+            {
+              "at": "10:00",
+              "preset": "home"
+            },
+            {
+              "at": "15:00",
+              "setpoint": 19.0
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "monday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "15:00",
+              "setpoint": 19.0
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "10:00",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "10:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:45",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "15:00",
+              "setpoint": 19.0
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "10:00",
+              "preset": "home"
+            },
+            {
+              "at": "15:00",
+              "setpoint": 19.0
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "10:00",
+              "preset": "home"
+            },
+            {
+              "at": "15:00",
+              "setpoint": 19.0
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ]
+        },
+        "name": "Thermostat schedule",
+        "zones": [
+          "d3ce834534114348be628b61b26d9220"
+        ]
+      }
+    },
     "sensors": {
       "outdoor_temperature": 6.38
     },

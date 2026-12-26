@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable
+import copy
 import datetime as dt
+import re
 from typing import Any, cast
 from xml.sax.saxutils import quoteattr
 
@@ -25,16 +27,29 @@ from plugwise.constants import (
     OFF,
     PRESET_SETPOINT_ATTRIBUTES,
     PRESET_TEMPERATURES,
+    RULE_LOCATOR,
     RULES,
+    SCHEDULE_TAG,
+    SCHEDULE_WHEN_KEYS,
     STATE_OFF,
     STATE_ON,
     GwEntityData,
+    ScheduleSlot,
+    SwitchPoint,
     SwitchType,
     ThermoLoc,
 )
 from plugwise.data import SmileData
-from plugwise.exceptions import ConnectionFailedError, DataMissingError, PlugwiseError
+from plugwise.exceptions import (
+    ConnectionFailedError,
+    DataMissingError,
+    PlugwiseError,
+    PlugwiseException,
+)
+from plugwise.helper import rule_slots
+from plugwise.schedule import check_days, check_writable, merge_days
 
+from aiohttp import ClientError
 from defusedxml import ElementTree as etree
 
 # Dict as class
@@ -44,6 +59,29 @@ from munch import Munch
 def _xml_attrs(attrs: dict[str, str]) -> str:
     """Return XML attributes, with escaped values."""
     return " ".join(f"{key}={quoteattr(value)}" for key, value in attrs.items())
+
+
+def _check_name(name: str) -> None:
+    """Raise when a schedule name would break the rule XML."""
+    # "]]>" ends the CDATA block the name is written in
+    if "]]>" in name:
+        raise PlugwiseError(
+            "Plugwise: a schedule name cannot contain ']]>'. Choose a name without it."
+        )
+
+
+def _slot_attrs(slot: ScheduleSlot) -> tuple[dict[str, str], dict[str, str]]:
+    """Return the <when> and <then> attributes of a schedule slot."""
+    when: dict[str, str] = {"time": f"[{slot['start']},{slot['end']})"}
+    then: dict[str, str] = {}
+    for key, value in slot.items():
+        if key in ("start", "end"):
+            continue
+        # The gateway reads presence from <when> and the settings from <then>
+        target = when if key in SCHEDULE_WHEN_KEYS else then
+        target[key] = str(value)
+
+    return when, then
 
 
 def model_to_switch_items(model: str, state: str, switch: Munch) -> tuple[str, Munch]:
@@ -64,6 +102,9 @@ def model_to_switch_items(model: str, state: str, switch: Munch) -> tuple[str, M
             state = "true" if state == STATE_ON else "false"
 
     return state, switch
+
+
+RULE_ID = re.compile(r"[0-9a-f]{32}")
 
 
 class SmileAPI(SmileData):
@@ -96,6 +137,9 @@ class SmileAPI(SmileData):
         self.smile = smile
         self.therms_with_offset_func: list[str] = []
         self._preset_lock = asyncio.Lock()
+        # One lock for creating, changing and deleting schedules, since a new name is checked against every rule
+        self._schedule_lock = asyncio.Lock()
+        self._rules_stale = False
 
     @property
     def cooling_present(self) -> bool:
@@ -105,6 +149,7 @@ class SmileAPI(SmileData):
     async def full_xml_update(self) -> None:
         """Perform a first fetch of the Plugwise server XML data."""
         self._domain_objects = await self._request(DOMAIN_OBJECTS)
+        self._rules_stale = False
         self._get_plugwise_notifications()
 
     def get_all_gateway_entities(self) -> None:
@@ -306,6 +351,171 @@ class SmileAPI(SmileData):
             for then in self._domain_objects.findall(locator):
                 then.set(attribute, value)
 
+    async def set_schedule_days(
+        self, rule_id: str, days: dict[str, list[SwitchPoint]]
+    ) -> None:
+        """Replace the switch points of the given days.
+
+        Days that are not given keep their switch points.
+        """
+        if not days:
+            return
+        self._check_rule_id(rule_id)
+        check_days(days, self._cooling_present)
+        async with self._schedule_lock:
+            # The days left out are written back, so they are read from the gateway first
+            await self.full_xml_update()
+            current = rule_slots(self._schedule_rule(rule_id))
+            check_writable(current)
+            directives = self._schedule_directives(
+                merge_days(current, days, self._cooling_present)
+            )
+            data = f"<rules><rule id='{rule_id}'>{directives}</rule></rules>"
+            await self.call_request(f"{RULES};id={rule_id}", method="put", data=data)
+            self._update_cached_schedule(rule_id, directives=directives)
+
+    async def rename_schedule(self, rule_id: str, name: str) -> None:
+        """Give a schedule a new name, leaving its switch points alone."""
+        self._check_rule_id(rule_id)
+        async with self._schedule_lock:
+            # The new name is checked against the names on the gateway now
+            await self.full_xml_update()
+            old_name = self._schedule_rule(rule_id).findtext("name")
+            new_name = self._schedule_name(name, rule_id)
+            data = f"<rules><rule id='{rule_id}'><name>{new_name}</name></rule></rules>"
+            await self.call_request(f"{RULES};id={rule_id}", method="put", data=data)
+            self._update_cached_schedule(rule_id, old_name=old_name, name=name)
+
+    @staticmethod
+    def _check_rule_id(rule_id: str) -> None:
+        """Raise when the rule id cannot be the id of a rule."""
+        if not RULE_ID.fullmatch(rule_id):
+            raise PlugwiseError(
+                f"Plugwise: no schedule with id {rule_id}. Use a rule id from the gateway's schedules."
+            )
+
+    def _update_cached_schedule(
+        self,
+        rule_id: str,
+        directives: str = "",
+        old_name: str | None = None,
+        name: str | None = None,
+    ) -> None:
+        """Bring the cached rule and schedule states in line with a schedule write."""
+        # An update during the request can have replaced the cached rules
+        if (rule := self._domain_objects.find(f'rule[@id="{rule_id}"]')) is None:
+            return
+        if directives:
+            if (old_directives := rule.find("directives")) is not None:
+                rule.remove(old_directives)
+            rule.append(etree.fromstring(directives))
+        if name is not None and (rule_name := rule.find("name")) is not None:
+            rule_name.text = name
+            for states in self._schedule_old_states.values():
+                if old_name in states:
+                    states[name] = states.pop(old_name)
+
+    async def create_schedule(
+        self, name: str, days: dict[str, list[SwitchPoint]]
+    ) -> None:
+        """Create a schedule, active and attached to no zone."""
+        directives = self._schedule_directives(
+            merge_days([], days, self._cooling_present)
+        )
+        async with self._schedule_lock:
+            await self._refresh_stale_rules()
+            data = (
+                "<rules><rule>"
+                f"<name>{self._schedule_name(name)}</name>"
+                f'<template tag="{SCHEDULE_TAG}"/>'
+                "<active>true</active>"
+                f"{directives}"
+                "</rule></rules>"
+            )
+            await self.call_request(RULES, method="post", data=data)
+            # The schedule exists now, so a failed read is left to the next update
+            try:
+                await self.full_xml_update()
+            except (
+                PlugwiseException,
+                ClientError,
+                TimeoutError,
+            ):
+                self._rules_stale = True
+
+    async def delete_schedule(self, rule_id: str) -> None:
+        """Delete a schedule from the gateway."""
+        async with self._schedule_lock:
+            await self._refresh_stale_rules()
+            rule = self._schedule_rule(rule_id)
+            name = rule.findtext("name")
+            await self.call_request(f"{RULES};id={rule_id}", method="delete")
+            # An update during the request can have replaced the cached rules
+            if (
+                current := self._domain_objects.find(f'rule[@id="{rule_id}"]')
+            ) is not None:
+                self._domain_objects.remove(current)
+            for states in self._schedule_old_states.values():
+                states.pop(name, None)
+
+    async def _refresh_stale_rules(self) -> None:
+        """Read the rules again after a failed read that followed a create, so lookups see the new schedule."""
+        if self._rules_stale:
+            await self.full_xml_update()
+
+    def _schedule_rule(self, rule_id: str) -> etree.Element:
+        """Return the schedule rule with this id, or raise if it is missing or not a schedule."""
+        rule = None
+        if RULE_ID.fullmatch(rule_id):
+            rule = self._domain_objects.find(f'rule[@id="{rule_id}"]')
+        if rule is None or rule.find(f'template[@tag="{SCHEDULE_TAG}"]') is None:
+            raise PlugwiseError(
+                f"Plugwise: no schedule with id {rule_id}. Use a rule id from the gateway's schedules."
+            )
+
+        return rule
+
+    def _schedule_name(self, name: str, rule_id: str | None = None) -> str:
+        """Return a new schedule name as CDATA, refusing names that would break a lookup by name."""
+        if not name.strip():
+            raise PlugwiseError(
+                "Plugwise: a schedule name cannot be empty or only spaces. Choose a name."
+            )
+        _check_name(name)
+        if name in (NONE, OFF):
+            raise PlugwiseError(
+                f"Plugwise: the name '{name}' is reserved. Choose another name."
+            )
+        for rule in self._domain_objects.findall(RULE_LOCATOR):
+            if rule.get("id") != rule_id and rule.findtext("name") == name:
+                raise PlugwiseError(
+                    f"Plugwise: the name '{name}' is already in use on the gateway. Choose another name."
+                )
+        return f"<![CDATA[{name}]]>"
+
+    def _schedule_rule_id_by_name(self, name: str, loc_id: str) -> str:
+        """Return the id of the schedule rule with this name, skipping rules that are not schedules."""
+        _check_name(name)
+        for rule_id in self._rule_ids_by_name(name, loc_id):
+            # Other kinds of rule carry a name too, and a write must not reach one
+            locator = f'rule[@id="{rule_id}"]/template[@tag="{SCHEDULE_TAG}"]'
+            if self._domain_objects.find(locator) is not None:
+                return rule_id
+
+        raise PlugwiseError(
+            f"Plugwise: there is no schedule named {name}. Choose a name from the gateway's schedules."
+        )
+
+    @staticmethod
+    def _schedule_directives(slots: list[ScheduleSlot]) -> str:
+        """Serialise checked schedule slots to the gateway's <directives> element."""
+        directives = ""
+        for slot in slots:
+            when, then = _slot_attrs(slot)
+            directives += f"<when {_xml_attrs(when)}><then {_xml_attrs(then)}/></when>"
+
+        return f"<directives>{directives}</directives>"
+
     async def set_preset(self, loc_id: str, preset: str) -> None:
         """Set the given Preset on the relevant Thermostat - from LOCATIONS."""
         if (presets := self._presets(loc_id)) is None:
@@ -460,67 +670,119 @@ class SmileAPI(SmileData):
         Determined from - DOMAIN_OBJECTS.
         Used in HA Core to set the hvac_mode: in practice switch between schedule on - off.
         """
-        # Input checking
-        if state is None:
-            state = STATE_ON
-        elif state not in (STATE_OFF, STATE_ON):
-            raise PlugwiseError(f"Plugwise: invalid schedule state {state}")
-
-        # Translate selection of Off-schedule-option to disabling the active schedule
+        state = self._normalize_schedule_state(state)
         if name == OFF:
             state = STATE_OFF
-
-        # Handle no schedule-name / schedule-off requested: find the active schedule
-        if name is None or name == OFF:
-            _, name = self._schedules(loc_id)
-            if name in (NONE, OFF):  # no active schedule found, nothing to do
+        # The request carries the schedule's name, so a rename must not run in between
+        async with self._schedule_lock:
+            await self._refresh_stale_rules()
+            name = self._resolve_schedule_name(loc_id, name)
+            if name is None:
+                return
+            schedule_rule_id = self._schedule_rule_id_by_name(name, loc_id)
+            if not self._schedule_state_needs_update(
+                loc_id, name, state, schedule_rule_id
+            ):
                 return
 
-        schedule_rule = self._rule_ids_by_name(name, loc_id)
-        # Raise an error when the schedule name does not exist
-        if not schedule_rule or schedule_rule is None:
-            raise PlugwiseError(f"Plugwise: no schedule with name {name} available")
+            data = self._schedule_rule_data(loc_id, name, state, schedule_rule_id)
+            uri = f"{RULES};id={schedule_rule_id}"
+            await self.call_request(uri, method="put", data=data)
+            self._schedule_old_states[loc_id][name] = state
+            self._update_cached_schedule_activity(schedule_rule_id, state)
+            self._update_cached_schedule_contexts(loc_id, state, schedule_rule_id)
 
-        # If no state change is requested, do nothing
-        if state == self._schedule_old_states[loc_id][name]:
-            return
+    def _normalize_schedule_state(self, state: int | str | None) -> str:
+        """Validate and normalize a requested schedule state."""
+        if state is None:
+            return STATE_ON
+        if state not in (STATE_OFF, STATE_ON):
+            raise PlugwiseError(f"Plugwise: invalid schedule state {state}")
+        return str(state)
 
-        schedule_rule_id: str = next(iter(schedule_rule))
-        template = (
-            '<template tag="zone_preset_based_on_time_and_presence_with_override" />'
+    def _resolve_schedule_name(self, loc_id: str, name: str | None) -> str | None:
+        """Resolve an omitted or Off selection to the active schedule name."""
+        if name is not None and name != OFF:
+            return name
+        _, active_name = self._schedules(loc_id)
+        if active_name in (NONE, OFF):
+            return None
+        return active_name
+
+    def _schedule_state_needs_update(
+        self, loc_id: str, name: str, state: str, schedule_rule_id: str
+    ) -> bool:
+        """Return whether the schedule state differs from the cached/gateway state."""
+        rule_active = self._domain_objects.find(
+            f'rule[@id="{schedule_rule_id}"]/active'
         )
+        is_active = rule_active is not None and rule_active.text == "true"
+        old_state = self._schedule_old_states[loc_id].get(name)
+        return not (state == old_state and (state == STATE_OFF or is_active))
+
+    def _schedule_rule_template(self, schedule_rule_id: str) -> str:
+        """Return the template XML required by the gateway."""
+        template = f'<template tag="{SCHEDULE_TAG}" />'
         if self.check_name(ANNA):
             locator = f'.//*[@id="{schedule_rule_id}"]/template'
             template_id = self._domain_objects.find(locator).get("id")
             template = f'<template id="{template_id}" />'
+        return template
 
+    def _schedule_rule_data(
+        self, loc_id: str, name: str, state: str, schedule_rule_id: str
+    ) -> str:
+        """Build the schedule rule XML payload."""
+        template = self._schedule_rule_template(schedule_rule_id)
         contexts = self.determine_contexts(loc_id, state, schedule_rule_id)
-        data = (
+        active = "<active>true</active>" if state == STATE_ON else ""
+        return (
             "<rules>"
             f"<rule id='{schedule_rule_id}'>"
             f"<name><![CDATA[{name}]]></name>"
             f"{template}"
+            f"{active}"
             f"{contexts}"
             "</rule>"
             "</rules>"
         )
-        uri = f"{RULES};id={schedule_rule_id}"
-        await self.call_request(uri, method="put", data=data)
-        self._schedule_old_states[loc_id][name] = state
+
+    def _update_cached_schedule_activity(
+        self, schedule_rule_id: str, state: str
+    ) -> None:
+        """Update a stale in-memory active element after a successful request."""
+        # An update during the request can have replaced the cached rules
+        if state == STATE_ON:
+            locator = f'rule[@id="{schedule_rule_id}"]/active'
+            if (rule_active := self._domain_objects.find(locator)) is not None:
+                rule_active.text = "true"
+
+    def _update_cached_schedule_contexts(
+        self, loc_id: str, state: str, schedule_rule_id: str
+    ) -> None:
+        """Attach or detach the zone in the cached rule after a successful request."""
+        # An update during the request can have replaced the cached rules
+        locator = f'.//*[@id="{schedule_rule_id}"]/contexts'
+        if (contexts := self._domain_objects.find(locator)) is not None:
+            self._edit_contexts(contexts, loc_id, state)
+
+    @staticmethod
+    def _edit_contexts(contexts: etree.Element, loc_id: str, state: str) -> None:
+        """Attach the zone to or detach it from the given contexts."""
+        locator = f'.//*[@id="{loc_id}"].../...'
+        subject = contexts.find(locator)
+        if state == STATE_OFF and subject is not None:
+            contexts.remove(subject)
+        if state == STATE_ON and subject is None:
+            subject = f'<context><zone><location id="{loc_id}" /></zone></context>'
+            contexts.append(etree.fromstring(subject))
 
     def determine_contexts(self, loc_id: str, state: str, sched_id: str) -> str:
         """Helper-function for set_schedule_state()."""
         locator = f'.//*[@id="{sched_id}"]/contexts'
-        contexts = self._domain_objects.find(locator)
-        locator = f'.//*[@id="{loc_id}"].../...'
-        if (subject := contexts.find(locator)) is None:
-            subject = f'<context><zone><location id="{loc_id}" /></zone></context>'
-            subject = etree.fromstring(subject)
-
-        if state == STATE_OFF:
-            contexts.remove(subject)
-        if state == STATE_ON:
-            contexts.append(subject)
+        # Edit a copy: the cache changes only once the gateway accepts the write
+        contexts = copy.deepcopy(self._domain_objects.find(locator))
+        self._edit_contexts(contexts, loc_id, state)
 
         return str(etree.tostring(contexts, encoding="unicode").rstrip())
 

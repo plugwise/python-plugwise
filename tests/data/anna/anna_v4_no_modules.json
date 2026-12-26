@@ -15,6 +15,162 @@
     "sensors": {
       "outdoor_temperature": 7.44
     },
-    "vendor": "Plugwise"
+    "vendor": "Plugwise",
+    "schedules": {
+      "51a1ee93578f426e9077933150816c9c": {
+        "name": "Standaard",
+        "zones": [],
+        "days": {
+          "monday": [
+            {
+              "at": "06:15",
+              "preset": "home"
+            },
+            {
+              "at": "07:30",
+              "preset": "away"
+            },
+            {
+              "at": "18:15",
+              "preset": "home"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "06:15",
+              "preset": "home"
+            },
+            {
+              "at": "07:30",
+              "preset": "away"
+            },
+            {
+              "at": "18:15",
+              "preset": "home"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "06:15",
+              "preset": "home"
+            },
+            {
+              "at": "07:30",
+              "preset": "away"
+            },
+            {
+              "at": "18:15",
+              "preset": "home"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "06:15",
+              "preset": "home"
+            },
+            {
+              "at": "07:30",
+              "preset": "away"
+            },
+            {
+              "at": "18:15",
+              "preset": "home"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "friday": [
+            {
+              "at": "06:15",
+              "preset": "home"
+            },
+            {
+              "at": "07:30",
+              "preset": "away"
+            },
+            {
+              "at": "18:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "07:45",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "10:00",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ]
+        }
+      },
+      "971128b62a0b4bd0880162ccdc4eb2c7": {
+        "name": "Thuiswerken",
+        "zones": [],
+        "days": {
+          "monday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            }
+          ],
+          "friday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            }
+          ],
+          "saturday": [],
+          "sunday": []
+        }
+      }
+    }
   }
 }

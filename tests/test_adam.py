@@ -1,9 +1,14 @@
 """Test Plugwise module Adam related functionality."""
 
 import asyncio
-from unittest.mock import patch
+import copy
+from unittest.mock import AsyncMock, MagicMock, patch
 
+from plugwise.helper import rule_slots
+from plugwise.schedule import not_writable_reason
 import pytest
+
+from aiohttp import ClientPayloadError
 
 from .test_init import _LOGGER, TestPlugwise, pw_exceptions
 
@@ -14,6 +19,44 @@ BADKAMER_SCHEMA = "Badkamer Schema"
 CV_JESSIE = "CV Jessie"
 GF7_WOONKAMER = "GF7  Woonkamer"
 WERKDAG_SCHEMA = "Werkdag schema"
+BATHROOM_RULE = "ebe3e57ec41d4d8faa927ca85c95b747"
+BATHROOM_ZONE = "f871b8c4d63549319221e294e4f88074"
+DAYS = {
+    "monday": [{"at": "07:00", "preset": "home"}, {"at": "22:00", "setpoint": 16.5}]
+}
+
+
+async def _sent_schedule_state(api, loc_id, name, state):
+    """Switch a schedule and return the request body sent to the gateway."""
+    with patch.object(
+        # pylint: disable-next=protected-access
+        api._smile_api,
+        "call_request",
+        # pylint: disable-next=protected-access
+        wraps=api._smile_api.call_request,
+    ) as spy:
+        await api.set_schedule_state(loc_id, name=name, state=state)
+    return spy.call_args.kwargs["data"]
+
+
+async def _rename(api, rule_id, name):
+    """Rename a schedule, with the cached rules standing in for the gateway's."""
+    # pylint: disable-next=protected-access
+    with patch.object(api._smile_api, "full_xml_update"):
+        await api.rename_schedule(rule_id, name)
+
+
+def _rules_replaced(smile, rule_stays=True):
+    """Return a request stand-in that replaces the cached rules, as an update does."""
+
+    async def request(*_args, **_kwargs):
+        # pylint: disable-next=protected-access
+        rules = copy.deepcopy(smile._domain_objects)
+        if not rule_stays:
+            rules.remove(rules.find(f'rule[@id="{BATHROOM_RULE}"]'))
+        smile._domain_objects = rules  # pylint: disable=protected-access
+
+    return request
 
 
 class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outside-init
@@ -50,7 +93,7 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
 
         test_items = await self.device_test(api, "2025-10-12 00:00:01", testdata)
         assert api.gateway_id == "da224107914542988a88561b4452b0f6"
-        assert self.entity_items == 283
+        assert self.entity_items == 287
         assert test_items == self.entity_items
         assert self.entity_list == [
             "da224107914542988a88561b4452b0f6",
@@ -95,6 +138,71 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         bathroom = api._smile_api._presets("f871b8c4d63549319221e294e4f88074")
         assert bathroom["home"] == [18.0, 22.0]
         bathroom_rule.append(template)
+
+        # pylint: disable-next=protected-access
+        gateway = api._smile_api.gw_entities["da224107914542988a88561b4452b0f6"]
+        schedule = gateway["schedules"]["24df4dace79a4c42a0f4750ce65d84cb"]
+        assert schedule["name"] == "Weekschema"
+        assert schedule["zones"] == ["f2bf9048bef64cc5b6d5110154e33c81"]
+        assert set(schedule) == {"name", "zones", "days"}
+        assert {"at": "21:30", "preset": "asleep"} in schedule["days"]["sunday"]
+        assert {"at": "07:15", "setpoint": 18.5} in schedule["days"]["monday"]
+        assert list(schedule["days"]) == [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday",
+            "saturday",
+            "sunday",
+        ]
+        for points in schedule["days"].values():
+            assert [point["at"] for point in points] == sorted(
+                point["at"] for point in points
+            )
+
+        def weekschema():
+            """Return Weekschema as read from the cached rules."""
+            # pylint: disable-next=protected-access
+            return api._smile_api._schedule_rules()["24df4dace79a4c42a0f4750ce65d84cb"]
+
+        def writable():
+            """Return whether Weekschema can be written back unchanged."""
+            rule = tree.find('rule[@id="24df4dace79a4c42a0f4750ce65d84cb"]')
+            return not_writable_reason(rule_slots(rule)) is None
+
+        # Settings beyond a preset or setpoint are shown, but the schedule is not writable
+        # pylint: disable-next=protected-access
+        tree = api._smile_api._domain_objects
+        tree.find('rule[@id="24df4dace79a4c42a0f4750ce65d84cb"]/directives/when').set(
+            "presence", "true"
+        )
+        assert {"at": "21:30", "presence": "true", "preset": "asleep"} in weekschema()[
+            "days"
+        ]["tuesday"]
+        assert not writable()
+        # A slot without a readable start is left out and makes the schedule not writable
+        first_when = tree.find(
+            'rule[@id="24df4dace79a4c42a0f4750ce65d84cb"]/directives/when'
+        )
+        del first_when.attrib["presence"]
+        first_when.set("time", "tu 21:30:00")
+        assert "21:30" not in [p["at"] for p in weekschema()["days"]["tuesday"]]
+        assert not writable()
+        first_when.set("time", "[tu 21:30,we 07:15)")
+        assert writable()
+        # A setpoint that is not a finite number is kept as text
+        setpoint_then = tree.find(
+            'rule[@id="24df4dace79a4c42a0f4750ce65d84cb"]/directives/when/then[@setpoint]'
+        )
+        original_setpoint = setpoint_then.get("setpoint")
+        for text in ("warm", "NaN", "-Infinity", "1e999"):
+            setpoint_then.set("setpoint", text)
+            points = [p for day in weekschema()["days"].values() for p in day]
+            assert text in [point.get("setpoint") for point in points]
+            assert not writable()
+        setpoint_then.set("setpoint", original_setpoint)
+        assert writable()
 
         assert await self.tinker_preset_temperature(
             api, "f2bf9048bef64cc5b6d5110154e33c81"
@@ -224,6 +332,89 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         )
         assert result_1 and result_2
 
+        # Writing slots keeps presence on <when>
+        # pylint: disable-next=protected-access
+        tree = api._smile_api._domain_objects
+        weekschema_rule = tree.find('rule[@id="24df4dace79a4c42a0f4750ce65d84cb"]')
+        weekschema_rule.find("directives/when").set("presence", "true")
+        # pylint: disable-next=protected-access
+        sent = api._smile_api._schedule_directives(rule_slots(weekschema_rule))
+        assert '<when time="[tu 21:30,we 07:15)" presence="true">' in sent
+        assert await self.tinker_schedule_write(
+            api, "24df4dace79a4c42a0f4750ce65d84cb", "021e3f453589448e891d29f195fbcaf0"
+        )
+        # pylint: disable-next=protected-access
+        assert (
+            "24df4dace79a4c42a0f4750ce65d84cb" not in api._smile_api._schedule_rules()
+        )
+        # A renamed schedule can be switched on by its new name before the next update
+        await _rename(api, "e497d6c3572540008daa9d3ec9d500cd", "Zomer")
+        await api.set_schedule_state(
+            "f871b8c4d63549319221e294e4f88074", name="Zomer", state="on"
+        )
+        # pylint: disable-next=protected-access
+        zomer = api._smile_api._schedule_rules()["e497d6c3572540008daa9d3ec9d500cd"]
+        assert zomer["name"] == "Zomer"
+        assert zomer["zones"] == ["f871b8c4d63549319221e294e4f88074"]
+
+        # Switching a schedule on activates its rule and switching off leaves the rule alone
+        bathroom_zone = "f871b8c4d63549319221e294e4f88074"
+        sent_on = await _sent_schedule_state(api, bathroom_zone, "Badkamer", "on")
+        sent_off = await _sent_schedule_state(api, bathroom_zone, "Badkamer", "off")
+        assert "<active>true</active>" in sent_on
+        assert "<active>" not in sent_off
+
+        # A schedule that is attached but inactive is switched on again
+        await api.set_schedule_state(bathroom_zone, name="Badkamer", state="on")
+        # pylint: disable-next=protected-access
+        tree = api._smile_api._domain_objects
+        tree.find('rule[@id="ebe3e57ec41d4d8faa927ca85c95b747"]/active').text = "false"
+        sent = await _sent_schedule_state(api, bathroom_zone, "Badkamer", "on")
+        assert "<active>true</active>" in sent
+        # The zone is attached once, also after switching an attached schedule on
+        assert sent.count(bathroom_zone) == 1
+        badkamer_zones = tree.findall(
+            'rule[@id="ebe3e57ec41d4d8faa927ca85c95b747"]/contexts/context/zone/location'
+        )
+        assert bathroom_zone in [zone.get("id") for zone in badkamer_zones]
+        assert len(badkamer_zones) == len({zone.get("id") for zone in badkamer_zones})
+
+        # A renamed schedule can be switched off by its new name
+        await _rename(api, BATHROOM_RULE, "Bad")
+        await api.set_schedule_state(bathroom_zone, name="Bad", state="off")
+        assert not tree.findall(
+            f'rule[@id="ebe3e57ec41d4d8faa927ca85c95b747"]/contexts/context/zone/location[@id="{bathroom_zone}"]'
+        )
+        # Switching off a schedule the zone is not attached to sends the contexts unchanged
+        # pylint: disable-next=protected-access
+        api._smile_api._schedule_old_states[bathroom_zone]["Bad"] = "on"
+        sent = await _sent_schedule_state(api, bathroom_zone, "Bad", "off")
+        assert "<contexts" in sent
+        assert bathroom_zone not in sent
+
+        # A schedule sharing its name with another rule still writes to the schedule
+        preset_rule = tree.find('rule[@id="021e3f453589448e891d29f195fbcaf0"]')
+        collision = copy.deepcopy(preset_rule)
+        collision.set("id", "f" * 32)
+        collision.find("name").text = "Bad"
+        tree.insert(0, collision)
+        # pylint: disable-next=protected-access
+        api._smile_api._schedule_old_states[bathroom_zone]["Bad"] = "off"
+        sent = await _sent_schedule_state(api, bathroom_zone, "Bad", "on")
+        assert "ebe3e57ec41d4d8faa927ca85c95b747" in sent
+        assert "f" * 32 not in sent
+        # A name carried only by a non-schedule rule is not a schedule name
+        with pytest.raises(pw_exceptions.PlugwiseError):
+            await api.set_schedule_state(bathroom_zone, "Thermostat presets", "on")
+        # A name holding '"' is accepted, and the lookup by name still finds its rule
+        await _rename(api, BATHROOM_RULE, 'Kid"s room')
+        sent = await _sent_schedule_state(api, bathroom_zone, 'Kid"s room', "off")
+        assert "ebe3e57ec41d4d8faa927ca85c95b747" in sent
+        # A name holding ']]>' would end the CDATA block the name is written in
+        with pytest.raises(pw_exceptions.PlugwiseError):
+            await api.set_schedule_state(bathroom_zone, "Bad ]]> name", "on")
+        tree.remove(collision)
+
         switch_change = await self.tinker_switch(
             api,
             "e8ef2a01ed3b4139a53bf749204fe6b4",
@@ -324,6 +515,321 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         assert await self.tinker_preset_temperature(
             api, "f2bf9048bef64cc5b6d5110154e33c81", unhappy=True
         )
+        assert await self.tinker_schedule_write(
+            api,
+            "24df4dace79a4c42a0f4750ce65d84cb",
+            "021e3f453589448e891d29f195fbcaf0",
+            unhappy=True,
+        )
+
+        await api.close_connection()
+        await self.disconnect(server, client)
+
+    async def _connect_for_schedule_writes(self):
+        """Connect to an Adam that accepts writes and collect its schedule states."""
+        self.smile_setup = "adam_plus_anna_new"
+        server, api, client = await self.connect(self.setup_app)
+        await api.async_update()
+        return server, api, client
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("element", "attributes", "reason"),
+        [
+            ("", {"presence": "true"}, "other_settings"),
+            ("", {"time": "[mo 07:00,mo 21:00)"}, "gap"),
+            ("", {"time": "[mo 07:00,xx 22:00)"}, "unreadable_slots"),
+            ("", {"time": "mo 07:00"}, "unreadable_slots"),
+            (
+                "/then",
+                {"heating_setpoint": "24", "cooling_setpoint": "20"},
+                "unreadable_slots",
+            ),
+        ],
+    )
+    async def test_adam_schedule_not_writable(self, element, attributes, reason):
+        """Test that a schedule that is not writable keeps its days but can still be renamed."""
+        server, api, client = await self._connect_for_schedule_writes()
+        # pylint: disable-next=protected-access
+        smile = api._smile_api
+        tree = smile._domain_objects  # pylint: disable=protected-access
+        target = tree.find(
+            f'rule[@id="{BATHROOM_RULE}"]/directives/when[@time="[mo 07:00,mo 22:00)"]{element}'
+        )
+        for attribute, value in attributes.items():
+            target.set(attribute, value)
+        rule = tree.find(f'rule[@id="{BATHROOM_RULE}"]')
+        assert not_writable_reason(rule_slots(rule)) == reason
+
+        with (
+            patch.object(smile, "full_xml_update"),
+            patch.object(smile, "call_request") as request,
+        ):
+            with pytest.raises(pw_exceptions.ScheduleNotWritableError) as err:
+                await api.set_schedule_days(BATHROOM_RULE, DAYS)
+            assert err.value.reason == reason
+            request.assert_not_called()
+            # Nothing to change sends nothing
+            await api.set_schedule_days(BATHROOM_RULE, {})
+            request.assert_not_called()
+            # A rename leaves the time slots alone
+            await api.rename_schedule(BATHROOM_RULE, "Bad")
+        sent = request.call_args.kwargs["data"]
+        assert "<name><![CDATA[Bad]]></name>" in sent
+        assert "<directives>" not in sent
+
+        await api.close_connection()
+        await self.disconnect(server, client)
+
+    @pytest.mark.asyncio
+    async def test_adam_schedule_days_written(self):
+        """Test that a day change sends the whole week, with each end at the next start."""
+        server, api, client = await self._connect_for_schedule_writes()
+        # pylint: disable-next=protected-access
+        smile = api._smile_api
+        with patch.object(smile, "call_request") as request:
+            await api.set_schedule_days(BATHROOM_RULE, DAYS)
+        sent = request.call_args.kwargs["data"]
+        assert '<when time="[mo 07:00,mo 22:00)"><then preset="home"/></when>' in sent
+        assert '<when time="[mo 22:00,tu 07:00)"><then setpoint="16.5"/></when>' in sent
+        # Tuesday is kept, and Sunday's last slot runs into Monday's first
+        assert '<when time="[tu 07:00,tu 22:00)"><then preset="home"/></when>' in sent
+        assert '<when time="[su 22:00,mo 07:00)">' in sent
+        # The cached rule shows the new days before the next update
+        days = smile._schedule_rules()[BATHROOM_RULE]["days"]  # pylint: disable=protected-access
+        assert days["monday"] == DAYS["monday"]
+
+        await api.close_connection()
+        await self.disconnect(server, client)
+
+    @pytest.mark.asyncio
+    async def test_adam_created_schedule_name_is_taken(self):
+        """Test that a second schedule with a just created name is refused."""
+        server, api, client = await self._connect_for_schedule_writes()
+        # pylint: disable-next=protected-access
+        smile = api._smile_api
+        tree = smile._domain_objects  # pylint: disable=protected-access
+        created = copy.deepcopy(tree.find(f'rule[@id="{BATHROOM_RULE}"]'))
+        created.set("id", "a" * 32)
+        created.find("name").text = "Nieuw"
+
+        with patch.object(
+            smile, "full_xml_update", side_effect=lambda: tree.append(created)
+        ):
+            await api.create_schedule("Nieuw", DAYS)
+            with pytest.raises(pw_exceptions.PlugwiseError):
+                await api.create_schedule("Nieuw", DAYS)
+
+        await api.close_connection()
+        await self.disconnect(server, client)
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("method", ["put", "post", "delete"])
+    async def test_adam_rejected_write_raises(self, method):
+        """Test that a write the gateway rejects raises, even with an XML body."""
+        server, api, client = await self._connect_for_schedule_writes()
+        resp = MagicMock(status=500, text=AsyncMock(return_value="<errors/>"))
+        with pytest.raises(pw_exceptions.ResponseError):
+            await api._request_validate(resp, method)  # pylint: disable=protected-access
+        # The unread response is closed, so its connection is not held
+        resp.close.assert_called_once()
+
+        await api.close_connection()
+        await self.disconnect(server, client)
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("state", ["on", "off"])
+    async def test_adam_rejected_state_write_keeps_contexts(self, state):
+        """Test that a rejected schedule state write leaves the cached zones alone."""
+        server, api, client = await self._connect_for_schedule_writes()
+        # pylint: disable-next=protected-access
+        smile = api._smile_api
+        tree = smile._domain_objects  # pylint: disable=protected-access
+        locator = f'rule[@id="{BATHROOM_RULE}"]/contexts/context/zone/location'
+        # Make the requested state differ from the cached one, so a request is sent
+        old_state = "off" if state == "on" else "on"
+        smile._schedule_old_states[BATHROOM_ZONE]["Badkamer"] = old_state  # pylint: disable=protected-access
+        # Start from the opposite attachment, so the write would change the zones
+        contexts = tree.find(f'rule[@id="{BATHROOM_RULE}"]/contexts')
+        smile._edit_contexts(contexts, BATHROOM_ZONE, old_state)  # pylint: disable=protected-access
+        before = [zone.get("id") for zone in tree.findall(locator)]
+        assert (BATHROOM_ZONE in before) is (state == "off")
+
+        with (
+            patch.object(
+                smile, "call_request", side_effect=pw_exceptions.ResponseError
+            ) as request,
+            pytest.raises(pw_exceptions.ResponseError),
+        ):
+            await api.set_schedule_state(BATHROOM_ZONE, name="Badkamer", state=state)
+        request.assert_awaited_once()
+        assert [zone.get("id") for zone in tree.findall(locator)] == before
+        # pylint: disable-next=protected-access
+        assert smile._schedule_old_states[BATHROOM_ZONE]["Badkamer"] == old_state
+
+        await api.close_connection()
+        await self.disconnect(server, client)
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "error",
+        [pw_exceptions.ConnectionFailedError, TimeoutError, ClientPayloadError],
+    )
+    async def test_adam_created_schedule_survives_a_failed_read(self, error):
+        """Test that a create succeeds when the read after it fails, and the name stays taken."""
+        server, api, client = await self._connect_for_schedule_writes()
+        # pylint: disable-next=protected-access
+        smile = api._smile_api
+        tree = smile._domain_objects  # pylint: disable=protected-access
+        created = copy.deepcopy(tree.find(f'rule[@id="{BATHROOM_RULE}"]'))
+        created.set("id", "a" * 32)
+        created.find("name").text = "Nieuw"
+        other = smile._schedule_rules()  # pylint: disable=protected-access
+        other_rule = next(rule_id for rule_id in other if rule_id != BATHROOM_RULE)
+
+        def read_rules():
+            """Add the created rule to the cached rules, as a working read does."""
+            tree.append(created)
+            smile._rules_stale = False  # pylint: disable=protected-access
+
+        with patch.object(smile, "full_xml_update", side_effect=error) as refresh:
+            await api.create_schedule("Nieuw", DAYS)
+            refresh.side_effect = read_rules
+            # A rename and a create both check the name against the gateway again
+            with pytest.raises(pw_exceptions.PlugwiseError):
+                await api.rename_schedule(other_rule, "Nieuw")
+            with pytest.raises(pw_exceptions.PlugwiseError):
+                await api.create_schedule("Nieuw", DAYS)
+        assert refresh.await_count == 2
+
+        await api.close_connection()
+        await self.disconnect(server, client)
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("rule_stays", [True, False])
+    async def test_adam_schedule_writes_survive_an_update(self, rule_stays):
+        """Test writes during which an update replaces the cached rules."""
+        server, api, client = await self._connect_for_schedule_writes()
+        # pylint: disable-next=protected-access
+        smile = api._smile_api
+
+        with patch.object(
+            smile, "call_request", side_effect=_rules_replaced(smile, rule_stays)
+        ):
+            await api.set_schedule_days(BATHROOM_RULE, DAYS)
+            await api.rename_schedule(BATHROOM_RULE, "Bad")
+            tree = smile._domain_objects  # pylint: disable=protected-access
+            rule = tree.find(f'rule[@id="{BATHROOM_RULE}"]')
+            assert (rule is not None) is rule_stays
+            assert rule is None or rule.findtext("name") == "Bad"
+
+        await api.close_connection()
+        await self.disconnect(server, client)
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("rule_stays", [True, False])
+    async def test_adam_delete_survives_an_update(self, rule_stays):
+        """Test a delete during which an update replaces the cached rules."""
+        server, api, client = await self._connect_for_schedule_writes()
+        # pylint: disable-next=protected-access
+        smile = api._smile_api
+        states = smile._schedule_old_states[BATHROOM_ZONE]  # pylint: disable=protected-access
+        states["Badkamer"] = "on"
+
+        with patch.object(
+            smile, "call_request", side_effect=_rules_replaced(smile, rule_stays)
+        ):
+            await api.delete_schedule(BATHROOM_RULE)
+
+        tree = smile._domain_objects  # pylint: disable=protected-access
+        assert tree.find(f'rule[@id="{BATHROOM_RULE}"]') is None
+        assert "Badkamer" not in states
+
+        await api.close_connection()
+        await self.disconnect(server, client)
+
+    @pytest.mark.asyncio
+    async def test_adam_create_waits_for_a_current_read(self):
+        """Test that a create is refused while the rules cannot be read again."""
+        server, api, client = await self._connect_for_schedule_writes()
+        # pylint: disable-next=protected-access
+        smile = api._smile_api
+        smile._rules_stale = True  # pylint: disable=protected-access
+
+        with (
+            patch.object(
+                smile,
+                "full_xml_update",
+                side_effect=pw_exceptions.ConnectionFailedError,
+            ),
+            patch.object(smile, "call_request") as request,
+            pytest.raises(pw_exceptions.ConnectionFailedError),
+        ):
+            await api.create_schedule("Nieuw", DAYS)
+        request.assert_not_called()
+        assert smile._rules_stale  # pylint: disable=protected-access
+
+        await api.close_connection()
+        await self.disconnect(server, client)
+
+    @pytest.mark.asyncio
+    async def test_adam_switch_on_survives_an_update(self):
+        """Test that switching on marks the rule active in the replaced cached rules."""
+        server, api, client = await self._connect_for_schedule_writes()
+        # pylint: disable-next=protected-access
+        smile = api._smile_api
+        tree = smile._domain_objects  # pylint: disable=protected-access
+        tree.find(f'rule[@id="{BATHROOM_RULE}"]/active').text = "false"
+        smile._schedule_old_states[BATHROOM_ZONE]["Badkamer"] = "off"  # pylint: disable=protected-access
+
+        with patch.object(smile, "call_request", side_effect=_rules_replaced(smile)):
+            await api.set_schedule_state(BATHROOM_ZONE, name="Badkamer", state="on")
+
+        tree = smile._domain_objects  # pylint: disable=protected-access
+        assert tree.find(f'rule[@id="{BATHROOM_RULE}"]/active').text == "true"
+
+        await api.close_connection()
+        await self.disconnect(server, client)
+
+    @pytest.mark.asyncio
+    async def test_adam_renamed_schedule_keeps_its_state(self):
+        """Test switching on a schedule that was renamed and switched off in between."""
+        server, api, client = await self._connect_for_schedule_writes()
+
+        await api.set_schedule_state(BATHROOM_ZONE, name="Badkamer", state="on")
+        await _rename(api, BATHROOM_RULE, "Bad")
+        await api.set_schedule_state(BATHROOM_ZONE, name="Bad", state="off")
+        await _rename(api, BATHROOM_RULE, "Badkamer")
+
+        sent = await _sent_schedule_state(api, BATHROOM_ZONE, "Badkamer", "on")
+        assert BATHROOM_ZONE in sent
+
+        await api.close_connection()
+        await self.disconnect(server, client)
+
+    @pytest.mark.asyncio
+    async def test_adam_deleted_schedule_leaves_no_state(self):
+        """Test switching on a schedule after deleting another one with its name."""
+        server, api, client = await self._connect_for_schedule_writes()
+        # pylint: disable-next=protected-access
+        smile = api._smile_api
+        states = smile._schedule_old_states[BATHROOM_ZONE]  # pylint: disable=protected-access
+        states["Badkamer"] = "on"
+        await api.set_schedule_state(BATHROOM_ZONE, name="Badkamer", state="off")
+
+        tree = smile._domain_objects  # pylint: disable=protected-access
+        remaining = tree.find(f'rule[@id="{BATHROOM_RULE}"]')
+        remaining.find("active").text = "true"
+        duplicate = copy.deepcopy(remaining)
+        duplicate.set("id", "a" * 32)
+        tree.insert(0, duplicate)
+        states["Badkamer"] = "on"
+
+        await api.delete_schedule("a" * 32)
+
+        sent = await _sent_schedule_state(api, BATHROOM_ZONE, "Badkamer", "on")
+        assert BATHROOM_RULE in sent
+        assert BATHROOM_ZONE in sent
 
         await api.close_connection()
         await self.disconnect(server, client)
@@ -359,7 +865,7 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
 
         test_items = await self.device_test(api, "2022-05-16 00:00:01", testdata)
         assert api.gateway_id == "fe799307f1624099878210aa0b9f1475"
-        assert self.entity_items == 486
+        assert self.entity_items == 491
         assert test_items == self.entity_items
 
         assert "af82e4ccf9c548528166d38e560662a4" in self.notifications
@@ -433,7 +939,7 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         )
 
         test_items = await self.device_test(api, "2022-05-16 00:00:01", testdata)
-        assert self.entity_items == 494
+        assert self.entity_items == 499
         assert test_items == self.entity_items
 
         assert "af82e4ccf9c548528166d38e560662a4" in self.notifications
@@ -470,7 +976,7 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         server, api, client = await self.connect_wrapper()
 
         test_items = await self.device_test(api, "2022-01-02 00:00:01", testdata)
-        assert self.entity_items == 777
+        assert self.entity_items == 780
         assert test_items == self.entity_items
         assert self.cooling_present
         assert self._cooling_enabled
@@ -514,7 +1020,7 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         )
 
         test_items = await self.device_test(api, "2022-01-02 00:00:01", testdata)
-        assert self.entity_items == 113
+        assert self.entity_items == 116
         assert test_items == self.entity_items
         assert self.cooling_present
         # assert self._cooling_enabled - no cooling_enabled indication present
@@ -539,7 +1045,7 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
 
         test_items = await self.device_test(api, "2020-03-22 00:00:01", testdata)
         assert api.gateway_id == "b128b4bbbd1f47e9bf4d756e8fb5ee94"
-        assert self.entity_items == 112
+        assert self.entity_items == 113
         assert test_items == self.entity_items
         assert "6fb89e35caeb4b1cb275184895202d84" in self.notifications
 
