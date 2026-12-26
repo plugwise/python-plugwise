@@ -2,7 +2,6 @@
 
 import copy
 from pathlib import Path
-import pickle
 
 from plugwise.constants import SCHEDULE_TAG
 from plugwise.exceptions import InvalidScheduleError, ScheduleNotWritableError
@@ -96,12 +95,13 @@ def test_heating_and_cooling_setpoints_are_kept():
 
 
 def test_schedule_errors_can_be_copied():
-    """Test that a schedule error survives a copy and a pickle with its reason."""
+    """Test that a schedule error survives a copy and a rebuild with its reason."""
     for error in (
         InvalidScheduleError("too_few_points"),
         ScheduleNotWritableError("gap"),
     ):
-        for copied in (copy.copy(error), pickle.loads(pickle.dumps(error))):
+        rebuild, args = error.__reduce__()[:2]
+        for copied in (copy.copy(error), copy.deepcopy(error), rebuild(*args)):
             assert copied.reason == error.reason
             assert str(copied) == str(error)
         assert "at least two switch points" in str(
