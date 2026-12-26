@@ -6,7 +6,7 @@ Weekly schedules return, reworked to switch points per day. This is the work of 
 
 ### Breaking changes
 
-- A write (put, post or delete) that the gateway rejects with an error status now raises `ResponseError`. Before, it passed as done when the reply had an XML body. Callers that ignored such failures will now see an exception.
+- A write (put, post or delete) that the gateway rejects with an error status now raises `ResponseError`. Before, it passed as done when the reply had an XML body. Callers that ignored such failures will now see an exception. Statuses 401 (`InvalidAuthentication`), 405 and 504 (`ConnectionFailedError`, 504 after retries) raise as before.
 - Switching a schedule on or off with a name that belongs only to another rule, such as a preset rule, now raises `PlugwiseError`. Before, the schedule's settings were sent to that rule. This affects both current and legacy gateways.
 - Switching a schedule on also makes it active, so a schedule that was inactive starts running.
 

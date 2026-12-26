@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable
+import copy
 import datetime as dt
 import re
 from typing import Any, cast
@@ -689,6 +690,7 @@ class SmileAPI(SmileData):
             await self.call_request(uri, method="put", data=data)
             self._schedule_old_states[loc_id][name] = state
             self._update_cached_schedule_activity(schedule_rule_id, state)
+            self._update_cached_schedule_contexts(loc_id, state, schedule_rule_id)
 
     def _normalize_schedule_state(self, state: int | str | None) -> str:
         """Validate and normalize a requested schedule state."""
@@ -755,10 +757,18 @@ class SmileAPI(SmileData):
             if (rule_active := self._domain_objects.find(locator)) is not None:
                 rule_active.text = "true"
 
-    def determine_contexts(self, loc_id: str, state: str, sched_id: str) -> str:
-        """Helper-function for set_schedule_state()."""
-        locator = f'.//*[@id="{sched_id}"]/contexts'
-        contexts = self._domain_objects.find(locator)
+    def _update_cached_schedule_contexts(
+        self, loc_id: str, state: str, schedule_rule_id: str
+    ) -> None:
+        """Attach or detach the zone in the cached rule after a successful request."""
+        # An update during the request can have replaced the cached rules
+        locator = f'.//*[@id="{schedule_rule_id}"]/contexts'
+        if (contexts := self._domain_objects.find(locator)) is not None:
+            self._edit_contexts(contexts, loc_id, state)
+
+    @staticmethod
+    def _edit_contexts(contexts: etree.Element, loc_id: str, state: str) -> None:
+        """Attach the zone to or detach it from the given contexts."""
         locator = f'.//*[@id="{loc_id}"].../...'
         subject = contexts.find(locator)
         if state == STATE_OFF and subject is not None:
@@ -766,6 +776,13 @@ class SmileAPI(SmileData):
         if state == STATE_ON and subject is None:
             subject = f'<context><zone><location id="{loc_id}" /></zone></context>'
             contexts.append(etree.fromstring(subject))
+
+    def determine_contexts(self, loc_id: str, state: str, sched_id: str) -> str:
+        """Helper-function for set_schedule_state()."""
+        locator = f'.//*[@id="{sched_id}"]/contexts'
+        # Edit a copy: the cache changes only once the gateway accepts the write
+        contexts = copy.deepcopy(self._domain_objects.find(locator))
+        self._edit_contexts(contexts, loc_id, state)
 
         return str(etree.tostring(contexts, encoding="unicode").rstrip())
 

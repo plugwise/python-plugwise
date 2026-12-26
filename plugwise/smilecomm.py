@@ -140,6 +140,8 @@ class SmileComm:
             LOGGER.warning(
                 "Smile rejected %s request with status %s", method, resp.status
             )
+            # The body is not read, so free the connection before raising
+            resp.close()
             raise ResponseError
 
         if not (result := await resp.text()) or (

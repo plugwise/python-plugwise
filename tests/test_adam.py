@@ -631,6 +631,41 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         resp = MagicMock(status=500, text=AsyncMock(return_value="<errors/>"))
         with pytest.raises(pw_exceptions.ResponseError):
             await api._request_validate(resp, method)  # pylint: disable=protected-access
+        # The unread response is closed, so its connection is not held
+        resp.close.assert_called_once()
+
+        await api.close_connection()
+        await self.disconnect(server, client)
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("state", ["on", "off"])
+    async def test_adam_rejected_state_write_keeps_contexts(self, state):
+        """Test that a rejected schedule state write leaves the cached zones alone."""
+        server, api, client = await self._connect_for_schedule_writes()
+        # pylint: disable-next=protected-access
+        smile = api._smile_api
+        tree = smile._domain_objects  # pylint: disable=protected-access
+        locator = f'rule[@id="{BATHROOM_RULE}"]/contexts/context/zone/location'
+        # Make the requested state differ from the cached one, so a request is sent
+        old_state = "off" if state == "on" else "on"
+        smile._schedule_old_states[BATHROOM_ZONE]["Badkamer"] = old_state  # pylint: disable=protected-access
+        # Start from the opposite attachment, so the write would change the zones
+        contexts = tree.find(f'rule[@id="{BATHROOM_RULE}"]/contexts')
+        smile._edit_contexts(contexts, BATHROOM_ZONE, old_state)  # pylint: disable=protected-access
+        before = [zone.get("id") for zone in tree.findall(locator)]
+        assert (BATHROOM_ZONE in before) is (state == "off")
+
+        with (
+            patch.object(
+                smile, "call_request", side_effect=pw_exceptions.ResponseError
+            ) as request,
+            pytest.raises(pw_exceptions.ResponseError),
+        ):
+            await api.set_schedule_state(BATHROOM_ZONE, name="Badkamer", state=state)
+        request.assert_awaited_once()
+        assert [zone.get("id") for zone in tree.findall(locator)] == before
+        # pylint: disable-next=protected-access
+        assert smile._schedule_old_states[BATHROOM_ZONE]["Badkamer"] == old_state
 
         await api.close_connection()
         await self.disconnect(server, client)
