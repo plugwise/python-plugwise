@@ -8,7 +8,7 @@ Weekly schedules return, reworked to switch points per day. This is the work of 
 
 - A write (put, post or delete) that the gateway rejects with an error status now raises `ResponseError`. Before, it passed as done when the reply had an XML body. Callers that ignored such failures will now see an exception. Statuses 401 (`InvalidAuthentication`), 405 and 504 (`ConnectionFailedError`, 504 after retries) raise as before.
 - Switching a schedule on or off with a name that belongs only to another rule, such as a preset rule, now raises `PlugwiseError`. Before, the schedule's settings were sent to that rule. This affects both current and legacy gateways.
-- Switching a schedule on also makes it active, so a schedule that was inactive starts running.
+- Switching on a schedule attaches it to the zone. Legacy gateways also mark its rule active.
 
 ### New
 
@@ -16,7 +16,7 @@ Weekly schedules return, reworked to switch points per day. This is the work of 
 - New `set_schedule_days`: replaces the switch points of the days it is given and keeps the other days. When a schedule is writable, what is read from a day can be written back unchanged.
 - New `rename_schedule`, `create_schedule` and `delete_schedule`. A new schedule is attached to no zone.
 - New `schedule_blocks` in `plugwise.schedule`: shows a schedule's switch points as blocks with a start and end day and time, for a calendar. A block runs until the next switch point and can cross midnight. Blocks are for display only; changes are written as switch points.
-- New exceptions `InvalidScheduleError` (switch points not valid) and `ScheduleNotWritableError` (the schedule on the gateway holds something a rewrite would lose, such as a gap made outside the Plugwise app). Both are subclasses of `ScheduleError` and carry a `reason`. Invalid input is refused before anything is sent to the gateway.
+- New exceptions `InvalidScheduleError` (switch points not valid) and `ScheduleNotWritableError` (the schedule on the gateway holds something a rewrite would lose, such as a gap made outside the Plugwise app). Both are subclasses of `ScheduleError` and carry a `reason`. Invalid input is refused before a schedule-changing request is sent to the gateway.
 
 ### Fixes
 
