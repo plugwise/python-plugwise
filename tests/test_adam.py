@@ -357,21 +357,17 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         assert zomer["name"] == "Zomer"
         assert zomer["zones"] == ["f871b8c4d63549319221e294e4f88074"]
 
-        # Switching a schedule on activates its rule and switching off leaves the rule alone
+        # Non-legacy gateways always keep schedule rules active
         bathroom_zone = "f871b8c4d63549319221e294e4f88074"
         sent_on = await _sent_schedule_state(api, bathroom_zone, "Badkamer", "on")
         sent_off = await _sent_schedule_state(api, bathroom_zone, "Badkamer", "off")
-        assert "<active>true</active>" in sent_on
+        assert "<active>" not in sent_on
         assert "<active>" not in sent_off
 
-        # A schedule that is attached but inactive is switched on again
-        await api.set_schedule_state(bathroom_zone, name="Badkamer", state="on")
+        # Switching on attaches the zone once
         # pylint: disable-next=protected-access
         tree = api._smile_api._domain_objects
-        tree.find('rule[@id="ebe3e57ec41d4d8faa927ca85c95b747"]/active').text = "false"
         sent = await _sent_schedule_state(api, bathroom_zone, "Badkamer", "on")
-        assert "<active>true</active>" in sent
-        # The zone is attached once, also after switching an attached schedule on
         assert sent.count(bathroom_zone) == 1
         badkamer_zones = tree.findall(
             'rule[@id="ebe3e57ec41d4d8faa927ca85c95b747"]/contexts/context/zone/location'
@@ -776,25 +772,6 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
             await api.create_schedule("Nieuw", DAYS)
         request.assert_not_called()
         assert smile._rules_stale  # pylint: disable=protected-access
-
-        await api.close_connection()
-        await self.disconnect(server, client)
-
-    @pytest.mark.asyncio
-    async def test_adam_switch_on_survives_an_update(self):
-        """Test that switching on marks the rule active in the replaced cached rules."""
-        server, api, client = await self._connect_for_schedule_writes()
-        # pylint: disable-next=protected-access
-        smile = api._smile_api
-        tree = smile._domain_objects  # pylint: disable=protected-access
-        tree.find(f'rule[@id="{BATHROOM_RULE}"]/active').text = "false"
-        smile._schedule_old_states[BATHROOM_ZONE]["Badkamer"] = "off"  # pylint: disable=protected-access
-
-        with patch.object(smile, "call_request", side_effect=_rules_replaced(smile)):
-            await api.set_schedule_state(BATHROOM_ZONE, name="Badkamer", state="on")
-
-        tree = smile._domain_objects  # pylint: disable=protected-access
-        assert tree.find(f'rule[@id="{BATHROOM_RULE}"]/active').text == "true"
 
         await api.close_connection()
         await self.disconnect(server, client)

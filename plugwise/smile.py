@@ -417,7 +417,7 @@ class SmileAPI(SmileData):
     async def create_schedule(
         self, name: str, days: dict[str, list[SwitchPoint]]
     ) -> None:
-        """Create a schedule, active and attached to no zone."""
+        """Create an active schedule attached to no zone."""
         directives = self._schedule_directives(
             merge_days([], days, self._cooling_present)
         )
@@ -688,7 +688,6 @@ class SmileAPI(SmileData):
             uri = f"{RULES};id={schedule_rule_id}"
             await self.call_request(uri, method="put", data=data)
             self._schedule_old_states[loc_id][name] = state
-            self._update_cached_schedule_activity(schedule_rule_id, state)
             self._update_cached_schedule_contexts(loc_id, state, schedule_rule_id)
 
     def _normalize_schedule_state(self, state: int | str | None) -> str:
@@ -712,6 +711,8 @@ class SmileAPI(SmileData):
         self, loc_id: str, name: str, state: str, schedule_rule_id: str
     ) -> bool:
         """Return whether the schedule state differs from the cached/gateway state."""
+        # The active-state check is kept for legacy devices and for code-testing of
+        # non-legacy devices with older firmware in which the active state can be false
         rule_active = self._domain_objects.find(
             f'rule[@id="{schedule_rule_id}"]/active'
         )
@@ -734,7 +735,9 @@ class SmileAPI(SmileData):
         """Build the schedule rule XML payload."""
         template = self._schedule_rule_template(schedule_rule_id)
         contexts = self.determine_contexts(loc_id, state, schedule_rule_id)
-        active = "<active>true</active>" if state == STATE_ON else ""
+        active = (
+            "<active>true</active>" if self.smile.legacy and state == STATE_ON else ""
+        )
         return (
             "<rules>"
             f"<rule id='{schedule_rule_id}'>"
@@ -745,16 +748,6 @@ class SmileAPI(SmileData):
             "</rule>"
             "</rules>"
         )
-
-    def _update_cached_schedule_activity(
-        self, schedule_rule_id: str, state: str
-    ) -> None:
-        """Update a stale in-memory active element after a successful request."""
-        # An update during the request can have replaced the cached rules
-        if state == STATE_ON:
-            locator = f'rule[@id="{schedule_rule_id}"]/active'
-            if (rule_active := self._domain_objects.find(locator)) is not None:
-                rule_active.text = "true"
 
     def _update_cached_schedule_contexts(
         self, loc_id: str, state: str, schedule_rule_id: str
