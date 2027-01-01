@@ -111,6 +111,12 @@ def test_schedule_errors_can_be_copied():
         merge_days([], {"monday": [{"at": "07:00", "preset": "home"}]})
 
 
+def test_schedule_error_with_unknown_reason_can_be_rendered():
+    """Test that a reason added by a future gateway remains readable."""
+    error = ScheduleNotWritableError("new_reason")
+    assert str(error) == "Plugwise: schedule not written because new_reason"
+
+
 def test_read_days_can_be_written_back():
     """Test that a day as read, with heating and cooling setpoints, can be written back."""
     slots = [

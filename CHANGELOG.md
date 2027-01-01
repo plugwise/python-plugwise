@@ -13,7 +13,7 @@ Weekly schedules return, reworked to switch points per day. This is the work of 
 ### New
 
 - The gateway data now holds the weekly schedules, each with its name, zones and switch points per day from `monday` to `sunday`. A switch point has a time (`at`) and a preset, a setpoint, or on a gateway that can cool a heating and a cooling setpoint. Each switch point applies until the next one, so a schedule has no gaps.
-- New `set_schedule_days`: replaces the switch points of the days it is given and keeps the other days. What is read from a day can be written back unchanged.
+- New `set_schedule_days`: replaces the switch points of the days it is given and keeps the other days. When a schedule is writable, what is read from a day can be written back unchanged.
 - New `rename_schedule`, `create_schedule` and `delete_schedule`. A new schedule is attached to no zone.
 - New `schedule_blocks` in `plugwise.schedule`: shows a schedule's switch points as blocks with a start and end day and time, for a calendar. A block runs until the next switch point and can cross midnight. Blocks are for display only; changes are written as switch points.
 - New exceptions `InvalidScheduleError` (switch points not valid) and `ScheduleNotWritableError` (the schedule on the gateway holds something a rewrite would lose, such as a gap made outside the Plugwise app). Both are subclasses of `ScheduleError` and carry a `reason`. Invalid input is refused before anything is sent to the gateway.

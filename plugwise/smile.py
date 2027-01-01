@@ -47,7 +47,7 @@ from plugwise.exceptions import (
     PlugwiseException,
 )
 from plugwise.helper import rule_slots
-from plugwise.schedule import check_days, check_writable, merge_days
+from plugwise.schedule import check_writable, merge_days
 
 from aiohttp import ClientError
 from defusedxml import ElementTree as etree
@@ -361,7 +361,6 @@ class SmileAPI(SmileData):
         if not days:
             return
         self._check_rule_id(rule_id)
-        check_days(days, self._cooling_present)
         async with self._schedule_lock:
             # The days left out are written back, so they are read from the gateway first
             await self.full_xml_update()

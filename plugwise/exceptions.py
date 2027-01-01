@@ -73,7 +73,10 @@ class ScheduleError(PlugwiseError):
 
     def __str__(self) -> str:
         """Return the message for the reason."""
-        return f"Plugwise: schedule not written because {SCHEDULE_ERRORS[self.reason]}"
+        return (
+            "Plugwise: schedule not written because "
+            f"{SCHEDULE_ERRORS.get(self.reason, self.reason)}"
+        )
 
 
 class InvalidScheduleError(ScheduleError):

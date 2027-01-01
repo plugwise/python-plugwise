@@ -569,6 +569,14 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
                 await api.set_schedule_days(BATHROOM_RULE, DAYS)
             assert err.value.reason == reason
             request.assert_not_called()
+            if reason == "other_settings":
+                days_from_gateway = {
+                    "monday": smile._schedule_rules()[BATHROOM_RULE]["days"]["monday"]
+                }
+                with pytest.raises(pw_exceptions.ScheduleNotWritableError) as err:
+                    await api.set_schedule_days(BATHROOM_RULE, days_from_gateway)
+                assert err.value.reason == reason
+                request.assert_not_called()
             # Nothing to change sends nothing
             await api.set_schedule_days(BATHROOM_RULE, {})
             request.assert_not_called()
