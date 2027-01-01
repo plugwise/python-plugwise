@@ -705,6 +705,38 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         await self.disconnect(server, client)
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize("refresh_fails", [True, False])
+    async def test_adam_ambiguous_create_refreshes_rules(self, refresh_fails):
+        """Test an ambiguous create failure reconciles the cached schedule rules."""
+        server, api, client = await self._connect_for_schedule_writes()
+        # pylint: disable-next=protected-access
+        smile = api._smile_api
+        error = pw_exceptions.ConnectionFailedError()
+
+        def refresh_rules():
+            """Record that the reconciliation read succeeded."""
+            smile._rules_stale = False  # pylint: disable=protected-access
+
+        with (
+            patch.object(smile, "call_request", side_effect=error) as request,
+            patch.object(
+                smile,
+                "full_xml_update",
+                side_effect=error if refresh_fails else refresh_rules,
+            ) as refresh,
+            pytest.raises(pw_exceptions.ConnectionFailedError),
+        ):
+            await api.create_schedule("Nieuw", DAYS)
+
+        request.assert_awaited_once()
+        assert request.call_args.kwargs["retry"] == 0
+        refresh.assert_awaited_once()
+        assert smile._rules_stale is refresh_fails  # pylint: disable=protected-access
+
+        await api.close_connection()
+        await self.disconnect(server, client)
+
+    @pytest.mark.asyncio
     @pytest.mark.parametrize("rule_stays", [True, False])
     async def test_adam_schedule_writes_survive_an_update(self, rule_stays):
         """Test writes during which an update replaces the cached rules."""

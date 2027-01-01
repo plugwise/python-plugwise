@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable
+from contextlib import suppress
 import copy
 import datetime as dt
 import re
@@ -432,7 +433,13 @@ class SmileAPI(SmileData):
                 f"{directives}"
                 "</rule></rules>"
             )
-            await self.call_request(RULES, method="post", data=data)
+            try:
+                await self.call_request(RULES, method="post", data=data, retry=0)
+            except ConnectionFailedError, TimeoutError:
+                self._rules_stale = True
+                with suppress(PlugwiseException, ClientError, TimeoutError):
+                    await self.full_xml_update()
+                raise
             # The schedule exists now, so a failed read is left to the next update
             try:
                 await self.full_xml_update()
@@ -895,7 +902,8 @@ class SmileAPI(SmileData):
         """ConnectionFailedError wrapper for calling request()."""
         method: str = kwargs["method"]
         data: str | None = kwargs.get("data")
+        retry: int = kwargs.get("retry", 3)
         try:
-            await self._request(uri, method=method, data=data)
+            await self._request(uri, retry=retry, method=method, data=data)
         except ConnectionFailedError as exc:
             raise ConnectionFailedError from exc

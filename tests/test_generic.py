@@ -116,6 +116,34 @@ class TestPlugwiseGeneric(TestPlugwise):  # pylint: disable=attribute-defined-ou
         assert calls == [("PUT", data), ("PUT", data)]
 
     @pytest.mark.asyncio
+    async def test_post_retry_can_be_disabled_after_504(self):
+        """Test that a POST with retries disabled is sent only once."""
+        calls = []
+
+        async def timeout_once(request):
+            calls.append(("POST", await request.text()))
+            raise web.HTTPGatewayTimeout()
+
+        app = web.Application()
+        app.router.add_route("POST", "/core/rules{tail:.*}", timeout_once)
+        server = test_utils.TestServer(
+            app, port=test_utils.unused_port(), scheme="http", host="127.0.0.1"
+        )
+        await server.start_server()
+        comm = SmileComm(
+            server.host, "pw", server.port, 10, username="smile", websession=None
+        )
+        data = "<rules><rule name='New'/></rules>"
+        try:
+            with pytest.raises(pw_exceptions.ConnectionFailedError):
+                # pylint: disable-next=protected-access
+                await comm._request("/core/rules", retry=0, method="post", data=data)
+        finally:
+            await comm.close_connection()
+            await server.close()
+        assert calls == [("POST", data)]
+
+    @pytest.mark.asyncio
     async def test_put_dropped_raises(self):
         """Test that a PUT failing on every retry raises instead of turning into a GET."""
         calls = []
