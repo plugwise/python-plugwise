@@ -679,9 +679,7 @@ class SmileAPI(SmileData):
             if name is None:
                 return
             schedule_rule_id = self._schedule_rule_id_by_name(name, loc_id)
-            if not self._schedule_state_needs_update(
-                loc_id, name, state, schedule_rule_id
-            ):
+            if not self._schedule_state_needs_update(loc_id, state, schedule_rule_id):
                 return
 
             data = self._schedule_rule_data(loc_id, name, state, schedule_rule_id)
@@ -708,7 +706,7 @@ class SmileAPI(SmileData):
         return active_name
 
     def _schedule_state_needs_update(
-        self, loc_id: str, name: str, state: str, schedule_rule_id: str
+        self, loc_id: str, state: str, schedule_rule_id: str
     ) -> bool:
         """Return whether the schedule state differs from the cached/gateway state."""
         # The active-state check is kept for legacy devices and for code-testing of
@@ -738,13 +736,12 @@ class SmileAPI(SmileData):
         """Build the schedule rule XML payload."""
         template = self._schedule_rule_template(schedule_rule_id)
         contexts = self.determine_contexts(loc_id, state, schedule_rule_id)
-        active = "<active>true</active>" if state == STATE_ON else ""
         return (
             "<rules>"
             f"<rule id='{schedule_rule_id}'>"
             f"<name><![CDATA[{name}]]></name>"
             f"{template}"
-            f"{active}"
+            "<active>true</active>"
             f"{contexts}"
             "</rule>"
             "</rules>"

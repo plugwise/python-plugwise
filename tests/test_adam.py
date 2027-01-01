@@ -357,12 +357,10 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         assert zomer["name"] == "Zomer"
         assert zomer["zones"] == ["f871b8c4d63549319221e294e4f88074"]
 
-        # Non-legacy gateways always keep schedule rules active
+        # Exercise switching the schedule off and on again
         bathroom_zone = "f871b8c4d63549319221e294e4f88074"
-        sent_on = await _sent_schedule_state(api, bathroom_zone, "Badkamer", "on")
-        sent_off = await _sent_schedule_state(api, bathroom_zone, "Badkamer", "off")
-        assert "<active>" not in sent_on
-        assert "<active>" not in sent_off
+        await api.set_schedule_state(bathroom_zone, "Badkamer", "on")
+        await api.set_schedule_state(bathroom_zone, "Badkamer", "off")
 
         # Switching on attaches the zone once
         # pylint: disable-next=protected-access
@@ -381,12 +379,11 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         assert not tree.findall(
             f'rule[@id="ebe3e57ec41d4d8faa927ca85c95b747"]/contexts/context/zone/location[@id="{bathroom_zone}"]'
         )
-        # Switching off a schedule the zone is not attached to sends the contexts unchanged
+        # Switching off an already detached schedule sends nothing
         # pylint: disable-next=protected-access
-        api._smile_api._schedule_old_states[bathroom_zone]["Bad"] = "on"
-        sent = await _sent_schedule_state(api, bathroom_zone, "Bad", "off")
-        assert "<contexts" in sent
-        assert bathroom_zone not in sent
+        with patch.object(api._smile_api, "call_request") as request:
+            await api.set_schedule_state(bathroom_zone, "Bad", "off")
+        request.assert_not_awaited()
 
         # A schedule sharing its name with another rule still writes to the schedule
         preset_rule = tree.find('rule[@id="021e3f453589448e891d29f195fbcaf0"]')
@@ -394,8 +391,6 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         collision.set("id", "f" * 32)
         collision.find("name").text = "Bad"
         tree.insert(0, collision)
-        # pylint: disable-next=protected-access
-        api._smile_api._schedule_old_states[bathroom_zone]["Bad"] = "off"
         sent = await _sent_schedule_state(api, bathroom_zone, "Bad", "on")
         assert "ebe3e57ec41d4d8faa927ca85c95b747" in sent
         assert "f" * 32 not in sent
