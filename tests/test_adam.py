@@ -609,15 +609,25 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         smile = api._smile_api
         tree = smile._domain_objects  # pylint: disable=protected-access
         created = copy.deepcopy(tree.find(f'rule[@id="{BATHROOM_RULE}"]'))
-        created.set("id", "a" * 32)
+        created_id = "a" * 32
+        created.set("id", created_id)
         created.find("name").text = "Nieuw"
 
-        with patch.object(
-            smile, "full_xml_update", side_effect=lambda: tree.append(created)
+        def read_rules():
+            """Expose the created rule only after the POST."""
+            if request.await_count and tree.find(f'rule[@id="{created_id}"]') is None:
+                tree.append(created)
+
+        with (
+            patch.object(smile, "call_request") as request,
+            patch.object(smile, "full_xml_update", side_effect=read_rules) as refresh,
         ):
             await api.create_schedule("Nieuw", DAYS)
             with pytest.raises(pw_exceptions.PlugwiseError):
                 await api.create_schedule("Nieuw", DAYS)
+
+        request.assert_awaited_once()
+        assert refresh.await_count == 3
 
         await api.close_connection()
         await self.disconnect(server, client)
@@ -681,25 +691,58 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         smile = api._smile_api
         tree = smile._domain_objects  # pylint: disable=protected-access
         created = copy.deepcopy(tree.find(f'rule[@id="{BATHROOM_RULE}"]'))
-        created.set("id", "a" * 32)
+        created_id = "a" * 32
+        created.set("id", created_id)
         created.find("name").text = "Nieuw"
         other = smile._schedule_rules()  # pylint: disable=protected-access
         other_rule = next(rule_id for rule_id in other if rule_id != BATHROOM_RULE)
 
         def read_rules():
             """Add the created rule to the cached rules, as a working read does."""
-            tree.append(created)
+            if tree.find(f'rule[@id="{created_id}"]') is None:
+                tree.append(created)
             smile._rules_stale = False  # pylint: disable=protected-access
 
-        with patch.object(smile, "full_xml_update", side_effect=error) as refresh:
+        with (
+            patch.object(smile, "call_request") as request,
+            patch.object(
+                smile, "full_xml_update", side_effect=[None, error]
+            ) as refresh,
+        ):
             await api.create_schedule("Nieuw", DAYS)
+            assert smile._rules_stale  # pylint: disable=protected-access
             refresh.side_effect = read_rules
             # A rename and a create both check the name against the gateway again
             with pytest.raises(pw_exceptions.PlugwiseError):
                 await api.rename_schedule(other_rule, "Nieuw")
             with pytest.raises(pw_exceptions.PlugwiseError):
                 await api.create_schedule("Nieuw", DAYS)
-        assert refresh.await_count == 2
+        request.assert_awaited_once()
+        assert refresh.await_count == 4
+
+        await api.close_connection()
+        await self.disconnect(server, client)
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "error",
+        [pw_exceptions.ConnectionFailedError, TimeoutError, ClientPayloadError],
+    )
+    async def test_adam_failed_pre_create_read_prevents_write(self, error):
+        """Test that a failed pre-create refresh prevents the POST."""
+        server, api, client = await self._connect_for_schedule_writes()
+        # pylint: disable-next=protected-access
+        smile = api._smile_api
+
+        with (
+            patch.object(smile, "call_request") as request,
+            patch.object(smile, "full_xml_update", side_effect=error) as refresh,
+            pytest.raises(error),
+        ):
+            await api.create_schedule("Nieuw", DAYS)
+
+        refresh.assert_awaited_once()
+        request.assert_not_awaited()
 
         await api.close_connection()
         await self.disconnect(server, client)
@@ -715,6 +758,8 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
 
         def refresh_rules():
             """Record that the reconciliation read succeeded."""
+            if request.await_count and refresh_fails:
+                raise error
             smile._rules_stale = False  # pylint: disable=protected-access
 
         with (
@@ -722,7 +767,7 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
             patch.object(
                 smile,
                 "full_xml_update",
-                side_effect=error if refresh_fails else refresh_rules,
+                side_effect=refresh_rules,
             ) as refresh,
             pytest.raises(pw_exceptions.ConnectionFailedError),
         ):
@@ -730,7 +775,7 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
 
         request.assert_awaited_once()
         assert request.call_args.kwargs["retry"] == 0
-        refresh.assert_awaited_once()
+        assert refresh.await_count == 2
         assert smile._rules_stale is refresh_fails  # pylint: disable=protected-access
 
         await api.close_connection()
