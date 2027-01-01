@@ -123,6 +123,9 @@ def _schedule_slot(when: etree.Element) -> ScheduleSlot:
         if key == "time" and (period := SCHEDULE_PERIOD.fullmatch(value)):
             slot["start"], slot["end"] = period.groups()
         else:
+            # Conditions must not overwrite the period or masquerade as settings.
+            if key in {"start", "end", "preset", *SCHEDULE_NUMBERS}:
+                key = f"when_{key}"
             slot[key] = value
     if (then := when.find("then")) is not None:
         slot.update(_slot_settings(then))
