@@ -81,6 +81,207 @@
       "bleeding_hot",
       "cooling"
     ],
+    "schedules": {
+      "09314e39f2bd416a889cc6b65b9c0209": {
+        "days": {
+          "friday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            }
+          ],
+          "monday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            },
+            {
+              "at": "10:15",
+              "preset": "away"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [],
+          "sunday": [
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ]
+        },
+        "name": "Opstaan weekdag",
+        "zones": []
+      },
+      "4fed3d61217a408bbee54d56595cd379": {
+        "days": {
+          "friday": [
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "17:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:30",
+              "preset": "asleep"
+            }
+          ],
+          "monday": [
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "17:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "08:30",
+              "preset": "away"
+            },
+            {
+              "at": "16:30",
+              "preset": "home"
+            },
+            {
+              "at": "23:30",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "09:00",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "17:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "17:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "17:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ]
+        },
+        "name": "Werkdag schema",
+        "zones": [
+          "fa5fa6b34f6b40a0972988b20e888ed4",
+          "a562019b0b1f47a4bde8ebe3dbe3e8a9",
+          "5cc21042f87f4b4c94ccb5537c47a53f",
+          "8cf650a4c10c44819e426bed406aec34"
+        ]
+      },
+      "cad46f09817f4fcf82de44d0a49cf73c": {
+        "days": {
+          "friday": [],
+          "monday": [],
+          "saturday": [
+            {
+              "at": "08:30",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "08:30",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [],
+          "tuesday": [],
+          "wednesday": []
+        },
+        "name": "Weekend",
+        "zones": []
+      }
+    },
     "select_gateway_mode": "full",
     "select_regulation_mode": "cooling",
     "sensors": {

@@ -85,6 +85,149 @@
     "model_id": "smile_thermo",
     "name": "Smile Anna",
     "notifications": {},
+    "schedules": {
+      "a36b5218575a42809dc3748377d160f9": {
+        "days": {
+          "friday": [
+            {
+              "at": "06:30",
+              "setpoint": 18.0
+            },
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "17:00",
+              "preset": "home"
+            },
+            {
+              "at": "21:00",
+              "preset": "asleep"
+            }
+          ],
+          "monday": [
+            {
+              "at": "06:30",
+              "setpoint": 18.0
+            },
+            {
+              "at": "09:00",
+              "preset": "home"
+            },
+            {
+              "at": "17:00",
+              "preset": "home"
+            },
+            {
+              "at": "21:00",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "09:00",
+              "preset": "home"
+            },
+            {
+              "at": "21:00",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "09:00",
+              "preset": "home"
+            },
+            {
+              "at": "21:00",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "06:30",
+              "setpoint": 18.0
+            },
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "17:00",
+              "preset": "home"
+            },
+            {
+              "at": "21:00",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "06:30",
+              "setpoint": 18.0
+            },
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "17:00",
+              "preset": "home"
+            },
+            {
+              "at": "21:00",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "06:30",
+              "setpoint": 18.0
+            },
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "17:00",
+              "preset": "home"
+            },
+            {
+              "at": "21:00",
+              "preset": "asleep"
+            }
+          ]
+        },
+        "name": "Normaal",
+        "zones": [
+          "c34c6864216446528e95d88985e714cc"
+        ]
+      },
+      "d28edc40489b436e80888fa1490c77a5": {
+        "days": {
+          "friday": [],
+          "monday": [
+            {
+              "at": "02:00",
+              "preset": "home"
+            }
+          ],
+          "saturday": [],
+          "sunday": [],
+          "thursday": [],
+          "tuesday": [
+            {
+              "at": "01:45",
+              "preset": "home"
+            }
+          ],
+          "wednesday": []
+        },
+        "name": "Test",
+        "zones": []
+      }
+    },
     "sensors": {
       "outdoor_temperature": 8.31
     },

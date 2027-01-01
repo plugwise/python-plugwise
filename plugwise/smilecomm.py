@@ -135,6 +135,15 @@ class SmileComm:
                 LOGGER.error("%s", msg)
                 raise ConnectionFailedError
 
+        # A rejected write must not pass as done, whatever its body holds
+        if method != "get" and resp.status >= 400:
+            LOGGER.warning(
+                "Smile rejected %s request with status %s", method, resp.status
+            )
+            # The body is not read, so free the connection before raising
+            resp.close()
+            raise ResponseError
+
         if not (result := await resp.text()) or (
             "<error>" in result and "Not started" not in result
         ):

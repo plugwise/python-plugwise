@@ -15,7 +15,72 @@
     "sensors": {
       "outdoor_temperature": 22.0
     },
-    "vendor": "Plugwise"
+    "vendor": "Plugwise",
+    "schedules": {
+      "6bae86c6a4ee44038393abb51c2dfe02": {
+        "name": "standaard",
+        "zones": [],
+        "days": {
+          "monday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            },
+            {
+              "at": "10:15",
+              "preset": "away"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "friday": [
+            {
+              "at": "07:00",
+              "preset": "home"
+            }
+          ],
+          "saturday": [],
+          "sunday": [
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ]
+        }
+      }
+    }
   },
   "1cbf783bb11e4a7c8a6843dee3a86927": {
     "available": true,

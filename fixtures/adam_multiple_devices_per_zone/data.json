@@ -805,6 +805,494 @@
         "warning": "Node Plug (with MAC address 000D6F000D13CB01, in room 'n.a.') has been unreachable since 23:03 2020-01-18. Please check the connection and restart the device."
       }
     },
+    "schedules": {
+      "2b5f3132692d444293854d9e0c61095f": {
+        "days": {
+          "friday": [
+            {
+              "at": "07:30",
+              "preset": "away"
+            },
+            {
+              "at": "22:15",
+              "preset": "asleep"
+            }
+          ],
+          "monday": [
+            {
+              "at": "07:30",
+              "preset": "away"
+            },
+            {
+              "at": "22:15",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "08:30",
+              "preset": "away"
+            },
+            {
+              "at": "19:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:15",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "08:30",
+              "preset": "away"
+            },
+            {
+              "at": "22:15",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "07:30",
+              "preset": "away"
+            },
+            {
+              "at": "22:15",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "07:30",
+              "preset": "away"
+            },
+            {
+              "at": "22:15",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "07:30",
+              "preset": "away"
+            },
+            {
+              "at": "22:15",
+              "preset": "asleep"
+            }
+          ]
+        },
+        "name": "Bios Schema met Film Avond",
+        "zones": []
+      },
+      "3466ac8e063a454bb6be9481e8df92d4": {
+        "days": {
+          "friday": [
+            {
+              "at": "07:15",
+              "setpoint": 15.0
+            },
+            {
+              "at": "22:30",
+              "setpoint": 16.5
+            }
+          ],
+          "monday": [
+            {
+              "at": "07:15",
+              "setpoint": 15.0
+            },
+            {
+              "at": "21:30",
+              "setpoint": 16.5
+            }
+          ],
+          "saturday": [
+            {
+              "at": "08:00",
+              "setpoint": 15.0
+            },
+            {
+              "at": "22:30",
+              "setpoint": 16.5
+            }
+          ],
+          "sunday": [
+            {
+              "at": "08:00",
+              "setpoint": 15.0
+            },
+            {
+              "at": "21:30",
+              "setpoint": 16.5
+            }
+          ],
+          "thursday": [
+            {
+              "at": "07:15",
+              "setpoint": 15.0
+            },
+            {
+              "at": "21:30",
+              "setpoint": 16.5
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "07:15",
+              "setpoint": 15.0
+            },
+            {
+              "at": "21:30",
+              "setpoint": 16.5
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "07:15",
+              "setpoint": 15.0
+            },
+            {
+              "at": "21:30",
+              "setpoint": 16.5
+            }
+          ]
+        },
+        "name": "CV Jessie",
+        "zones": [
+          "82fa13f017d240daa0d0ea1775420f24"
+        ]
+      },
+      "3e4b5a775f8143de961eaa3f5f7d9d1a": {
+        "days": {
+          "friday": [
+            {
+              "at": "06:45",
+              "preset": "home"
+            },
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "20:30",
+              "preset": "home"
+            },
+            {
+              "at": "22:00",
+              "preset": "away"
+            }
+          ],
+          "monday": [
+            {
+              "at": "06:45",
+              "preset": "home"
+            },
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "20:15",
+              "preset": "home"
+            },
+            {
+              "at": "21:30",
+              "preset": "away"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "09:00",
+              "preset": "home"
+            },
+            {
+              "at": "10:15",
+              "preset": "away"
+            },
+            {
+              "at": "20:30",
+              "preset": "asleep"
+            },
+            {
+              "at": "22:00",
+              "preset": "away"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "09:00",
+              "preset": "home"
+            },
+            {
+              "at": "10:15",
+              "preset": "away"
+            },
+            {
+              "at": "20:15",
+              "preset": "home"
+            },
+            {
+              "at": "21:30",
+              "preset": "away"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "06:45",
+              "preset": "home"
+            },
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "20:15",
+              "preset": "home"
+            },
+            {
+              "at": "21:30",
+              "preset": "away"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "06:45",
+              "preset": "home"
+            },
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "20:15",
+              "preset": "home"
+            },
+            {
+              "at": "21:30",
+              "preset": "away"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "06:45",
+              "preset": "home"
+            },
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "20:15",
+              "preset": "home"
+            },
+            {
+              "at": "21:30",
+              "preset": "away"
+            }
+          ]
+        },
+        "name": "Badkamer Schema",
+        "zones": [
+          "08963fec7c53423ca5680aa4cb502c63"
+        ]
+      },
+      "d31c0fb5b9814815a5fe4090fd8ec1e2": {
+        "days": {
+          "friday": [
+            {
+              "at": "07:00",
+              "preset": "away"
+            },
+            {
+              "at": "20:15",
+              "preset": "asleep"
+            }
+          ],
+          "monday": [
+            {
+              "at": "07:00",
+              "preset": "away"
+            },
+            {
+              "at": "19:30",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "07:30",
+              "preset": "away"
+            },
+            {
+              "at": "20:15",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "07:30",
+              "preset": "away"
+            },
+            {
+              "at": "19:30",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "07:00",
+              "preset": "away"
+            },
+            {
+              "at": "19:30",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "07:00",
+              "preset": "away"
+            },
+            {
+              "at": "19:30",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "07:00",
+              "preset": "away"
+            },
+            {
+              "at": "19:30",
+              "preset": "asleep"
+            }
+          ]
+        },
+        "name": "CV Roan",
+        "zones": []
+      },
+      "ee003247871e4e16882771ab715ddfa1": {
+        "days": {
+          "friday": [
+            {
+              "at": "06:30",
+              "preset": "home"
+            },
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "11:30",
+              "preset": "home"
+            },
+            {
+              "at": "23:15",
+              "preset": "asleep"
+            }
+          ],
+          "monday": [
+            {
+              "at": "06:30",
+              "preset": "home"
+            },
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "15:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "23:15",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "06:30",
+              "preset": "home"
+            },
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "15:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "06:30",
+              "preset": "home"
+            },
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "14:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "06:30",
+              "preset": "home"
+            },
+            {
+              "at": "08:00",
+              "preset": "away"
+            },
+            {
+              "at": "11:30",
+              "preset": "home"
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ]
+        },
+        "name": "GF7  Woonkamer",
+        "zones": [
+          "c50f167537524366a5af7aa3942feb1e"
+        ]
+      }
+    },
     "sensors": {
       "outdoor_temperature": 7.81
     },

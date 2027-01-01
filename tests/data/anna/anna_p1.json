@@ -123,7 +123,24 @@
       "outdoor_temperature": 11.8
     },
     "vendor": "Plugwise",
-    "wifi_mac_address": "C4930002ABCE"
+    "wifi_mac_address": "C4930002ABCE",
+    "schedules": {
+      "898e6eaa068b44019ff9dc5c578881b2": {
+        "name": "Thermostat schedule",
+        "zones": [
+          "5b13651d79c4454684fd268850b1bff8"
+        ],
+        "days": {
+          "monday": [],
+          "tuesday": [],
+          "wednesday": [],
+          "thursday": [],
+          "friday": [],
+          "saturday": [],
+          "sunday": []
+        }
+      }
+    }
   },
   "da7be222ab3b420c927f3e49fade0304": {
     "available": true,

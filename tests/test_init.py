@@ -124,6 +124,8 @@ class TestPlugwise:  # pylint: disable=attribute-defined-outside-init
                 "DELETE", CORE_NOTIFICATIONS_TAIL, self.smile_http_accept
             )
             app.router.add_route("PUT", CORE_RULES_TAIL, self.smile_http_accept)
+            app.router.add_route("POST", CORE_RULES_TAIL, self.smile_http_accept)
+            app.router.add_route("DELETE", CORE_RULES_TAIL, self.smile_http_accept)
         else:
             app.router.add_route("POST", CORE_APPLIANCES_TAIL, self.smile_timeout)
             app.router.add_route("PUT", CORE_APPLIANCES_TAIL, self.smile_timeout)
@@ -132,6 +134,8 @@ class TestPlugwise:  # pylint: disable=attribute-defined-outside-init
             app.router.add_route("PUT", CORE_LOCATIONS_TAIL, self.smile_timeout)
             app.router.add_route("DELETE", CORE_NOTIFICATIONS_TAIL, self.smile_timeout)
             app.router.add_route("PUT", CORE_RULES_TAIL, self.smile_timeout)
+            app.router.add_route("POST", CORE_RULES_TAIL, self.smile_timeout)
+            app.router.add_route("DELETE", CORE_RULES_TAIL, self.smile_timeout)
         return app
 
     def setup_legacy_app(
@@ -508,6 +512,7 @@ class TestPlugwise:  # pylint: disable=attribute-defined-outside-init
                 "away_preset_temperature",
                 "vacation_preset_temperature",
                 "no_frost_preset_temperature",
+                "schedules",
             ]
             for testitem, measurements in test_dict.items():
                 item_asserts = 0
@@ -1017,6 +1022,90 @@ class TestPlugwise:  # pylint: disable=attribute-defined-outside-init
                     return False
 
         return tinker_preset_temperature_passed
+
+    @staticmethod
+    async def tinker_schedule_write(api, rule_id, other_rule_id, unhappy=False):
+        """Edit, create and delete schedules, then try writes that must fail."""
+        home = {"at": "07:00", "preset": "home"}
+        night = {"at": "22:00", "setpoint": 16.5}
+        days = {"monday": [home, night]}
+
+        def monday(*points):
+            """Return a week with only these switch points on Monday."""
+            return {"monday": [home, *points]}
+
+        invalid = {
+            "unknown_day": {"maandag": [home, night]},
+            "invalid_time": monday({"at": "7:00", "preset": "away"}),
+            "duplicate_time": monday({"at": "07:00", "preset": "away"}),
+            "preset_or_setpoint": monday({"at": "08:00"}),
+            "unknown_preset": monday({"at": "08:00", "preset": "eco"}),
+            "setpoint_range": monday({"at": "08:00", "setpoint": 31.0}),
+            "too_few_points": {"monday": [home]},
+            # This Adam cannot cool
+            "no_cooling": monday(
+                {"at": "08:00", "heating_setpoint": 18.0, "cooling_setpoint": 24.0}
+            ),
+        }
+        more_invalid = [
+            monday({"at": "07:00:00", "preset": "away"}),
+            # Digits other than 0-9 are not a time, even when Python reads them as one
+            monday({"at": "07:1\u0661", "preset": "away"}),
+            monday({"at": "08:00", "heating_setpoint": 18.0}),
+            monday({"at": "08:00", "preset": "away", "setpoint": 18.0}),
+            monday({"at": "08:00", "preset": "away", "presence": "true"}),
+            monday({"at": "08:00", "setpoint": "warm"}),
+            monday({"at": "08:00", "setpoint": True}),
+            monday("not a point"),
+            {"monday": None},
+            ["monday"],
+            {},
+        ]
+        for reason, week in invalid.items():
+            with pytest.raises(pw_exceptions.InvalidScheduleError) as err:
+                await api.create_schedule("Invalid", week)
+            assert err.value.reason == reason
+        for week in more_invalid:
+            with pytest.raises(pw_exceptions.InvalidScheduleError):
+                await api.create_schedule("Invalid", week)
+        # Emptying every other day leaves a single switch point in the week
+        lonely = {day: [] for day in pw_constants.SCHEDULE_WEEKDAYS} | {
+            "monday": [home]
+        }
+        with pytest.raises(pw_exceptions.InvalidScheduleError) as err:
+            await api.set_schedule_days(rule_id, lonely)
+        assert err.value.reason == "too_few_points"
+
+        # A fourth item marks a write that reads the gateway before it can refuse
+        writes = [
+            (api.set_schedule_days, (rule_id, days), True, True),
+            (api.rename_schedule, (rule_id, "Renamed"), True, True),
+            (api.rename_schedule, (other_rule_id, "Renamed"), False, True),
+            (api.set_schedule_days, ("no_such_rule", days), False),
+            (api.set_schedule_days, (other_rule_id, days), False, True),
+            (api.create_schedule, ("Bad ]]> name", days), False),
+            (api.create_schedule, ('Kid"s room', days), True),
+            (api.create_schedule, ("off", days), False),
+            (api.create_schedule, ("None", days), False),
+            (api.create_schedule, ("Badkamer", days), False),
+            (api.create_schedule, ("Thermostat presets", days), False),
+            (api.create_schedule, ("", days), False),
+            (api.set_schedule_days, ('bad"id', days), False),
+            (api.create_schedule, ("New", days), True),
+            (api.delete_schedule, (rule_id,), True),
+        ]
+        passed = True
+        for call, args, should_work, *reads in writes:
+            reads_first = bool(reads)
+            try:
+                await call(*args)
+                passed &= should_work
+            except pw_exceptions.PlugwiseError:
+                passed &= not should_work
+            except pw_exceptions.ConnectionFailedError:
+                passed &= unhappy and (should_work or reads_first)
+        _LOGGER.info("  + schedule writes behaved as intended: %s", passed)
+        return passed
 
     @staticmethod
     async def tinker_gateway_mode(api, unhappy=False):

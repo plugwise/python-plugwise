@@ -147,7 +147,115 @@
       "outdoor_temperature": 11.9
     },
     "vendor": "Plugwise",
-    "zigbee_mac_address": "ABCD012345670101"
+    "zigbee_mac_address": "ABCD012345670101",
+    "schedules": {
+      "12f68057511a4445a162fb307d437cf1": {
+        "name": "Weekschema",
+        "zones": [
+          "009490cc2f674ce6b576863fbb64f867"
+        ],
+        "days": {
+          "monday": [
+            {
+              "at": "07:30",
+              "preset": "home"
+            },
+            {
+              "at": "16:30",
+              "setpoint": 20.5
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "07:30",
+              "preset": "home"
+            },
+            {
+              "at": "16:30",
+              "setpoint": 20.5
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "07:30",
+              "preset": "home"
+            },
+            {
+              "at": "16:30",
+              "setpoint": 20.5
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "07:30",
+              "preset": "home"
+            },
+            {
+              "at": "16:30",
+              "setpoint": 20.5
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "friday": [
+            {
+              "at": "07:30",
+              "preset": "home"
+            },
+            {
+              "at": "16:30",
+              "setpoint": 20.5
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "07:30",
+              "preset": "home"
+            },
+            {
+              "at": "16:30",
+              "setpoint": 20.5
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "07:30",
+              "preset": "home"
+            },
+            {
+              "at": "16:30",
+              "setpoint": 20.5
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ]
+        }
+      }
+    }
   },
   "ee62cad889f94e8ca3d09021f03a660b": {
     "dev_class": "thermostat",

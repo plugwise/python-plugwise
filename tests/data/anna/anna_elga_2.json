@@ -134,6 +134,106 @@
       "outdoor_temperature": 6.38
     },
     "vendor": "Plugwise",
-    "wifi_mac_address": "C4930002FE77"
+    "wifi_mac_address": "C4930002FE77",
+    "schedules": {
+      "40e484ccfd644f1fa8b82f669091144a": {
+        "name": "Thermostat schedule",
+        "zones": [
+          "d3ce834534114348be628b61b26d9220"
+        ],
+        "days": {
+          "monday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "15:00",
+              "setpoint": 19.0
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "10:00",
+              "preset": "home"
+            },
+            {
+              "at": "15:00",
+              "setpoint": 19.0
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "10:00",
+              "preset": "home"
+            },
+            {
+              "at": "15:00",
+              "setpoint": 19.0
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "15:00",
+              "setpoint": 19.0
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "friday": [
+            {
+              "at": "10:00",
+              "preset": "home"
+            },
+            {
+              "at": "15:00",
+              "setpoint": 19.0
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "10:00",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "10:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:45",
+              "preset": "asleep"
+            }
+          ]
+        }
+      }
+    }
   }
 }

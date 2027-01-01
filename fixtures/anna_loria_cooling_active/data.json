@@ -93,6 +93,834 @@
     "model_id": "smile_thermo",
     "name": "Smile Anna",
     "notifications": {},
+    "schedules": {
+      "a667b8ad609f4c45a3258f2ef9749d30": {
+        "days": {
+          "friday": [
+            {
+              "at": "06:00",
+              "preset": "home"
+            },
+            {
+              "at": "23:15",
+              "preset": "asleep"
+            }
+          ],
+          "monday": [
+            {
+              "at": "06:00",
+              "preset": "home"
+            },
+            {
+              "at": "23:15",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "07:30",
+              "preset": "home"
+            },
+            {
+              "at": "23:15",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "07:30",
+              "preset": "home"
+            },
+            {
+              "at": "23:15",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "06:00",
+              "preset": "home"
+            },
+            {
+              "at": "23:15",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "06:00",
+              "preset": "home"
+            },
+            {
+              "at": "23:15",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "06:00",
+              "preset": "home"
+            },
+            {
+              "at": "23:15",
+              "preset": "asleep"
+            }
+          ]
+        },
+        "name": "Winter",
+        "zones": [
+          "15da035090b847e7a21f93e08c015ebc"
+        ]
+      },
+      "bb391cf9eeb84fa8a874fa83072c70fb": {
+        "days": {
+          "friday": [
+            {
+              "at": "00:00",
+              "preset": "home"
+            },
+            {
+              "at": "00:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "02:00",
+              "preset": "home"
+            },
+            {
+              "at": "02:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "04:00",
+              "preset": "home"
+            },
+            {
+              "at": "04:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "06:00",
+              "preset": "home"
+            },
+            {
+              "at": "06:30",
+              "preset": "asleep"
+            },
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "08:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "09:30",
+              "preset": "home"
+            },
+            {
+              "at": "09:45",
+              "preset": "asleep"
+            },
+            {
+              "at": "11:00",
+              "preset": "home"
+            },
+            {
+              "at": "11:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "12:45",
+              "preset": "home"
+            },
+            {
+              "at": "13:00",
+              "preset": "asleep"
+            },
+            {
+              "at": "14:30",
+              "preset": "home"
+            },
+            {
+              "at": "14:45",
+              "preset": "asleep"
+            },
+            {
+              "at": "16:00",
+              "preset": "home"
+            },
+            {
+              "at": "16:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "18:00",
+              "preset": "home"
+            },
+            {
+              "at": "18:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "20:15",
+              "preset": "home"
+            },
+            {
+              "at": "20:30",
+              "preset": "asleep"
+            },
+            {
+              "at": "22:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:15",
+              "preset": "asleep"
+            }
+          ],
+          "monday": [
+            {
+              "at": "00:00",
+              "preset": "home"
+            },
+            {
+              "at": "00:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "02:00",
+              "preset": "home"
+            },
+            {
+              "at": "02:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "04:00",
+              "preset": "home"
+            },
+            {
+              "at": "04:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "06:00",
+              "preset": "home"
+            },
+            {
+              "at": "06:30",
+              "preset": "asleep"
+            },
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "08:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "09:30",
+              "preset": "home"
+            },
+            {
+              "at": "09:45",
+              "preset": "asleep"
+            },
+            {
+              "at": "11:00",
+              "preset": "home"
+            },
+            {
+              "at": "11:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "12:45",
+              "preset": "home"
+            },
+            {
+              "at": "13:00",
+              "preset": "asleep"
+            },
+            {
+              "at": "14:30",
+              "preset": "home"
+            },
+            {
+              "at": "14:45",
+              "preset": "asleep"
+            },
+            {
+              "at": "16:00",
+              "preset": "home"
+            },
+            {
+              "at": "16:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "18:00",
+              "preset": "home"
+            },
+            {
+              "at": "18:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "20:15",
+              "preset": "home"
+            },
+            {
+              "at": "20:30",
+              "preset": "asleep"
+            },
+            {
+              "at": "22:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:15",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "00:00",
+              "preset": "home"
+            },
+            {
+              "at": "00:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "02:00",
+              "preset": "home"
+            },
+            {
+              "at": "02:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "04:00",
+              "preset": "home"
+            },
+            {
+              "at": "04:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "06:00",
+              "preset": "home"
+            },
+            {
+              "at": "06:30",
+              "preset": "asleep"
+            },
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "08:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "09:30",
+              "preset": "home"
+            },
+            {
+              "at": "09:45",
+              "preset": "asleep"
+            },
+            {
+              "at": "11:00",
+              "preset": "home"
+            },
+            {
+              "at": "11:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "12:45",
+              "preset": "home"
+            },
+            {
+              "at": "13:00",
+              "preset": "asleep"
+            },
+            {
+              "at": "14:30",
+              "preset": "home"
+            },
+            {
+              "at": "14:45",
+              "preset": "asleep"
+            },
+            {
+              "at": "16:00",
+              "preset": "home"
+            },
+            {
+              "at": "16:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "18:00",
+              "preset": "home"
+            },
+            {
+              "at": "18:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "20:15",
+              "preset": "home"
+            },
+            {
+              "at": "20:30",
+              "preset": "asleep"
+            },
+            {
+              "at": "22:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:15",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "00:00",
+              "preset": "home"
+            },
+            {
+              "at": "00:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "02:00",
+              "preset": "home"
+            },
+            {
+              "at": "02:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "04:00",
+              "preset": "home"
+            },
+            {
+              "at": "04:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "06:00",
+              "preset": "home"
+            },
+            {
+              "at": "06:30",
+              "preset": "asleep"
+            },
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "08:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "09:30",
+              "preset": "home"
+            },
+            {
+              "at": "09:45",
+              "preset": "asleep"
+            },
+            {
+              "at": "11:00",
+              "preset": "home"
+            },
+            {
+              "at": "11:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "12:45",
+              "preset": "home"
+            },
+            {
+              "at": "13:00",
+              "preset": "asleep"
+            },
+            {
+              "at": "14:30",
+              "preset": "home"
+            },
+            {
+              "at": "14:45",
+              "preset": "asleep"
+            },
+            {
+              "at": "16:00",
+              "preset": "home"
+            },
+            {
+              "at": "16:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "18:00",
+              "preset": "home"
+            },
+            {
+              "at": "18:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "20:15",
+              "preset": "home"
+            },
+            {
+              "at": "20:30",
+              "preset": "asleep"
+            },
+            {
+              "at": "22:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:15",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "00:00",
+              "preset": "home"
+            },
+            {
+              "at": "00:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "02:00",
+              "preset": "home"
+            },
+            {
+              "at": "02:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "04:00",
+              "preset": "home"
+            },
+            {
+              "at": "04:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "06:00",
+              "preset": "home"
+            },
+            {
+              "at": "06:30",
+              "preset": "asleep"
+            },
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "08:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "09:30",
+              "preset": "home"
+            },
+            {
+              "at": "09:45",
+              "preset": "asleep"
+            },
+            {
+              "at": "11:00",
+              "preset": "home"
+            },
+            {
+              "at": "11:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "12:45",
+              "preset": "home"
+            },
+            {
+              "at": "13:00",
+              "preset": "asleep"
+            },
+            {
+              "at": "14:30",
+              "preset": "home"
+            },
+            {
+              "at": "14:45",
+              "preset": "asleep"
+            },
+            {
+              "at": "16:00",
+              "preset": "home"
+            },
+            {
+              "at": "16:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "18:00",
+              "preset": "home"
+            },
+            {
+              "at": "18:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "20:15",
+              "preset": "home"
+            },
+            {
+              "at": "20:30",
+              "preset": "asleep"
+            },
+            {
+              "at": "22:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:15",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "00:00",
+              "preset": "home"
+            },
+            {
+              "at": "00:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "02:00",
+              "preset": "home"
+            },
+            {
+              "at": "02:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "04:00",
+              "preset": "home"
+            },
+            {
+              "at": "04:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "06:00",
+              "preset": "home"
+            },
+            {
+              "at": "06:30",
+              "preset": "asleep"
+            },
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "08:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "09:30",
+              "preset": "home"
+            },
+            {
+              "at": "09:45",
+              "preset": "asleep"
+            },
+            {
+              "at": "11:00",
+              "preset": "home"
+            },
+            {
+              "at": "11:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "12:45",
+              "preset": "home"
+            },
+            {
+              "at": "13:00",
+              "preset": "asleep"
+            },
+            {
+              "at": "14:30",
+              "preset": "home"
+            },
+            {
+              "at": "14:45",
+              "preset": "asleep"
+            },
+            {
+              "at": "16:00",
+              "preset": "home"
+            },
+            {
+              "at": "16:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "18:00",
+              "preset": "home"
+            },
+            {
+              "at": "18:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "20:15",
+              "preset": "home"
+            },
+            {
+              "at": "20:30",
+              "preset": "asleep"
+            },
+            {
+              "at": "22:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:15",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "00:00",
+              "preset": "home"
+            },
+            {
+              "at": "00:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "02:00",
+              "preset": "home"
+            },
+            {
+              "at": "02:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "04:00",
+              "preset": "home"
+            },
+            {
+              "at": "04:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "06:00",
+              "preset": "home"
+            },
+            {
+              "at": "06:30",
+              "preset": "asleep"
+            },
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "08:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "09:30",
+              "preset": "home"
+            },
+            {
+              "at": "09:45",
+              "preset": "asleep"
+            },
+            {
+              "at": "11:00",
+              "preset": "home"
+            },
+            {
+              "at": "11:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "12:45",
+              "preset": "home"
+            },
+            {
+              "at": "13:00",
+              "preset": "asleep"
+            },
+            {
+              "at": "14:30",
+              "preset": "home"
+            },
+            {
+              "at": "14:45",
+              "preset": "asleep"
+            },
+            {
+              "at": "16:00",
+              "preset": "home"
+            },
+            {
+              "at": "16:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "18:00",
+              "preset": "home"
+            },
+            {
+              "at": "18:15",
+              "preset": "asleep"
+            },
+            {
+              "at": "20:15",
+              "preset": "home"
+            },
+            {
+              "at": "20:30",
+              "preset": "asleep"
+            },
+            {
+              "at": "22:00",
+              "preset": "home"
+            },
+            {
+              "at": "22:15",
+              "preset": "asleep"
+            }
+          ]
+        },
+        "name": "Test ",
+        "zones": []
+      }
+    },
     "sensors": {
       "outdoor_temperature": 15.5
     },

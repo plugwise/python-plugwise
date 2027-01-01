@@ -143,6 +143,114 @@
         "error": "There is no OpenTherm communication with the boiler."
       }
     },
+    "schedules": {
+      "12f68057511a4445a162fb307d437cf1": {
+        "days": {
+          "friday": [
+            {
+              "at": "07:30",
+              "preset": "home"
+            },
+            {
+              "at": "16:30",
+              "setpoint": 20.5
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "monday": [
+            {
+              "at": "07:30",
+              "preset": "home"
+            },
+            {
+              "at": "16:30",
+              "setpoint": 20.5
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "07:30",
+              "preset": "home"
+            },
+            {
+              "at": "16:30",
+              "setpoint": 20.5
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "07:30",
+              "preset": "home"
+            },
+            {
+              "at": "16:30",
+              "setpoint": 20.5
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "07:30",
+              "preset": "home"
+            },
+            {
+              "at": "16:30",
+              "setpoint": 20.5
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "07:30",
+              "preset": "home"
+            },
+            {
+              "at": "16:30",
+              "setpoint": 20.5
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "07:30",
+              "preset": "home"
+            },
+            {
+              "at": "16:30",
+              "setpoint": 20.5
+            },
+            {
+              "at": "22:30",
+              "preset": "asleep"
+            }
+          ]
+        },
+        "name": "Weekschema",
+        "zones": [
+          "009490cc2f674ce6b576863fbb64f867"
+        ]
+      }
+    },
     "sensors": {
       "outdoor_temperature": 11.9
     },

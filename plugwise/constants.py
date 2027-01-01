@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import namedtuple
 import logging
+import re
 from typing import Final, Literal, TypedDict, get_args
 
 LOGGER = logging.getLogger(__name__)
@@ -98,6 +99,7 @@ MODULE_LOCATOR: Final = "./logs/point_log/*[@id]"
 NONE: Final = "None"
 OFF: Final = "off"
 PRIORITY_DEVICE_CLASSES = ("gateway", "heater_central")
+RULE_LOCATOR: Final = "./rule"
 THERMO_MATCHING: Final[dict[str, int]] = {
     "thermostat": 2,
     "zone_thermometer": 2,
@@ -618,6 +620,42 @@ class ActuatorData(TypedDict, total=False):
     upper_bound: float
 
 
+SCHEDULE_TAG: Final = "zone_preset_based_on_time_and_presence_with_override"
+LEGACY_SCHEDULE_NAME: Final = "Thermostat schedule"
+SCHEDULE_PERIOD: Final = re.compile(r"\[(\w\w \d\d:\d\d),(\w\w \d\d:\d\d)\)")
+SCHEDULE_NUMBERS: Final = ("setpoint", "heating_setpoint", "cooling_setpoint")
+SCHEDULE_DAYS: Final = ("mo", "tu", "we", "th", "fr", "sa", "su")
+SCHEDULE_WEEKDAYS: Final = (
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+    "sunday",
+)
+SCHEDULE_PRESETS: Final = ("home", "asleep", "away", "vacation", "no_frost")
+SCHEDULE_POINT: Final = re.compile(r"(mo|tu|we|th|fr|sa|su) ([01]\d|2[0-3]):[0-5]\d")
+# Slot keys that belong on <when>; all others go on <then>
+SCHEDULE_WHEN_KEYS: Final = ("presence",)
+
+type ScheduleSlot = dict[str, str | float]
+# "at" holds the time, as "07:15", the other keys the settings from that time on:
+# a preset or a setpoint, or on a cooling system also heating and cooling setpoints
+type SwitchPoint = dict[str, str | float]
+# A switch point shown as a block until the next one, for a calendar: "start_day",
+# "start", "end_day" and "end", with the switch point's settings
+type ScheduleBlock = dict[str, str | float]
+
+
+class ScheduleData(TypedDict):
+    """A weekly schedule, one per schedule rule on the gateway."""
+
+    name: str
+    zones: list[str]
+    days: dict[str, list[SwitchPoint]]
+
+
 class GwEntityData(TypedDict, total=False):
     """The Gateway Entity data class.
 
@@ -675,6 +713,7 @@ class GwEntityData(TypedDict, total=False):
     # Schedules:
     available_schedules: list[str]
     select_schedule: str
+    schedules: dict[str, ScheduleData]
 
     climate_mode: str
     # Extra for Adam Master Thermostats

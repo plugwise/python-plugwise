@@ -12,6 +12,370 @@
     "model_id": "smile_thermo",
     "name": "Smile Anna",
     "notifications": {},
+    "schedules": {
+      "68640693f6a445a5993389c636a84435": {
+        "days": {
+          "friday": [
+            {
+              "at": "10:45",
+              "preset": "away"
+            },
+            {
+              "at": "15:30",
+              "setpoint": 15.0
+            }
+          ],
+          "monday": [
+            {
+              "at": "10:45",
+              "preset": "away"
+            },
+            {
+              "at": "15:30",
+              "setpoint": 15.0
+            }
+          ],
+          "saturday": [
+            {
+              "at": "10:45",
+              "preset": "away"
+            },
+            {
+              "at": "15:30",
+              "setpoint": 15.0
+            }
+          ],
+          "sunday": [
+            {
+              "at": "10:45",
+              "preset": "away"
+            },
+            {
+              "at": "15:30",
+              "setpoint": 15.0
+            }
+          ],
+          "thursday": [
+            {
+              "at": "10:45",
+              "preset": "away"
+            },
+            {
+              "at": "15:30",
+              "setpoint": 15.0
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "10:45",
+              "preset": "away"
+            },
+            {
+              "at": "15:30",
+              "setpoint": 15.0
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "10:45",
+              "preset": "away"
+            },
+            {
+              "at": "15:30",
+              "setpoint": 15.0
+            }
+          ]
+        },
+        "name": "VAKANTIE (winter)",
+        "zones": []
+      },
+      "6cfc8d79f7164cd5b0e5d7a8e8d217c3": {
+        "days": {
+          "friday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "20:00",
+              "preset": "asleep"
+            }
+          ],
+          "monday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "20:00",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "20:00",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "20:00",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "20:00",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "20:00",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "08:00",
+              "preset": "home"
+            },
+            {
+              "at": "20:00",
+              "preset": "asleep"
+            }
+          ]
+        },
+        "name": "KOELEN",
+        "zones": []
+      },
+      "86e18430fa3f49a3a7e89557af183ccb": {
+        "days": {
+          "friday": [
+            {
+              "at": "10:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "10:15",
+              "preset": "home"
+            },
+            {
+              "at": "17:00",
+              "preset": "asleep"
+            }
+          ],
+          "monday": [
+            {
+              "at": "10:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "10:15",
+              "preset": "home"
+            },
+            {
+              "at": "17:00",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "10:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "10:15",
+              "preset": "home"
+            },
+            {
+              "at": "17:00",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "10:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "10:15",
+              "preset": "home"
+            },
+            {
+              "at": "17:00",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "10:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "10:15",
+              "preset": "home"
+            },
+            {
+              "at": "17:00",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "10:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "10:15",
+              "preset": "home"
+            },
+            {
+              "at": "17:00",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "10:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "10:15",
+              "preset": "home"
+            },
+            {
+              "at": "17:00",
+              "preset": "asleep"
+            }
+          ]
+        },
+        "name": "VERWARMEN",
+        "zones": []
+      },
+      "d4e04f5167ab43348e00c0a45b50a2bb": {
+        "days": {
+          "friday": [
+            {
+              "at": "09:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "09:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "monday": [
+            {
+              "at": "09:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "09:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "09:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "09:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "sunday": [
+            {
+              "at": "09:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "09:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "09:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "09:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "09:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "09:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "09:00",
+              "setpoint": 21.0
+            },
+            {
+              "at": "09:15",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ]
+        },
+        "name": "Verwarmen@9-23u",
+        "zones": [
+          "fa70e08550c94de3a34feb27ecf31421"
+        ]
+      }
+    },
     "sensors": {
       "outdoor_temperature": 6.81
     },

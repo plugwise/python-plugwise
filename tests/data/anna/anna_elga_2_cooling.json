@@ -139,6 +139,87 @@
     "sensors": {
       "outdoor_temperature": 31.0
     },
-    "vendor": "Plugwise"
+    "vendor": "Plugwise",
+    "schedules": {
+      "40e484ccfd644f1fa8b82f669091144a": {
+        "name": "Thermostat schedule",
+        "zones": [
+          "d3ce834534114348be628b61b26d9220"
+        ],
+        "days": {
+          "monday": [
+            {
+              "at": "06:45",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "tuesday": [
+            {
+              "at": "06:45",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "wednesday": [
+            {
+              "at": "06:45",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "thursday": [
+            {
+              "at": "06:45",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "friday": [
+            {
+              "at": "06:45",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "preset": "asleep"
+            }
+          ],
+          "saturday": [
+            {
+              "at": "08:30",
+              "preset": "home"
+            },
+            {
+              "at": "23:00",
+              "heating_setpoint": 18.5,
+              "cooling_setpoint": 23.5
+            }
+          ],
+          "sunday": [
+            {
+              "at": "08:30",
+              "preset": "home"
+            },
+            {
+              "at": "22:45",
+              "preset": "asleep"
+            }
+          ]
+        }
+      }
+    }
   }
 }
