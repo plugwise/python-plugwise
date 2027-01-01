@@ -424,7 +424,7 @@ class SmileAPI(SmileData):
             merge_days([], days, self._cooling_present)
         )
         async with self._schedule_lock:
-            await self._refresh_stale_rules()
+            await self.full_xml_update()
             data = (
                 "<rules><rule>"
                 f"<name>{self._schedule_name(name)}</name>"
