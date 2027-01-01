@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable
-from contextlib import suppress
 import copy
 import datetime as dt
 import re
@@ -44,6 +43,7 @@ from plugwise.data import SmileData
 from plugwise.exceptions import (
     ConnectionFailedError,
     DataMissingError,
+    InvalidScheduleError,
     PlugwiseError,
     PlugwiseException,
 )
@@ -360,6 +360,9 @@ class SmileAPI(SmileData):
 
         Days that are not given keep their switch points.
         """
+        # None or a list is a mistake by the caller, only an empty dict changes nothing
+        if not isinstance(days, dict):
+            raise InvalidScheduleError("unknown_day")
         if not days:
             return
         self._check_rule_id(rule_id)
@@ -436,9 +439,8 @@ class SmileAPI(SmileData):
             try:
                 await self.call_request(RULES, method="post", data=data, retry=0)
             except ConnectionFailedError, TimeoutError:
+                # The schedule may exist, so the next lookup reads the rules again
                 self._rules_stale = True
-                with suppress(PlugwiseException, ClientError, TimeoutError):
-                    await self.full_xml_update()
                 raise
             # The schedule exists now, so a failed read is left to the next update
             try:

@@ -528,6 +528,7 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         ("element", "attributes", "reason"),
         [
             ("", {"presence": "true"}, "other_settings"),
+            ("", {"preset": "away"}, "other_settings"),
             ("", {"time": "[mo 07:00,mo 21:00)"}, "gap"),
             ("", {"time": "[mo 07:00,xx 22:00)"}, "unreadable_slots"),
             ("", {"time": "mo 07:00"}, "unreadable_slots"),
@@ -568,8 +569,11 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
                     await api.set_schedule_days(BATHROOM_RULE, days_from_gateway)
                 assert err.value.reason == reason
                 request.assert_not_called()
-            # Nothing to change sends nothing
+            # Nothing to change sends nothing, but no days at all is a mistake
             await api.set_schedule_days(BATHROOM_RULE, {})
+            for no_days in (None, []):
+                with pytest.raises(pw_exceptions.InvalidScheduleError):
+                    await api.set_schedule_days(BATHROOM_RULE, no_days)
             request.assert_not_called()
             # A rename leaves the time slots alone
             await api.rename_schedule(BATHROOM_RULE, "Bad")
@@ -748,35 +752,29 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         await self.disconnect(server, client)
 
     @pytest.mark.asyncio
-    @pytest.mark.parametrize("refresh_fails", [True, False])
-    async def test_adam_ambiguous_create_refreshes_rules(self, refresh_fails):
-        """Test an ambiguous create failure reconciles the cached schedule rules."""
+    @pytest.mark.parametrize(
+        "error", [pw_exceptions.ConnectionFailedError, TimeoutError]
+    )
+    async def test_adam_ambiguous_create_refreshes_rules(self, error):
+        """Test a create without an answer is not retried, and the next change reads the rules."""
         server, api, client = await self._connect_for_schedule_writes()
         # pylint: disable-next=protected-access
         smile = api._smile_api
-        error = pw_exceptions.ConnectionFailedError()
-
-        def refresh_rules():
-            """Record that the reconciliation read succeeded."""
-            if request.await_count and refresh_fails:
-                raise error
-            smile._rules_stale = False  # pylint: disable=protected-access
 
         with (
             patch.object(smile, "call_request", side_effect=error) as request,
-            patch.object(
-                smile,
-                "full_xml_update",
-                side_effect=refresh_rules,
-            ) as refresh,
-            pytest.raises(pw_exceptions.ConnectionFailedError),
+            patch.object(smile, "full_xml_update") as refresh,
         ):
-            await api.create_schedule("Nieuw", DAYS)
+            with pytest.raises(error):
+                await api.create_schedule("Nieuw", DAYS)
+            request.assert_awaited_once()
+            assert request.call_args.kwargs["retry"] == 0
+            # Only the read before the create: the caller gets the error right away
+            refresh.assert_awaited_once()
 
-        request.assert_awaited_once()
-        assert request.call_args.kwargs["retry"] == 0
-        assert refresh.await_count == 2
-        assert smile._rules_stale is refresh_fails  # pylint: disable=protected-access
+            request.side_effect = None
+            await api.delete_schedule(BATHROOM_RULE)
+            assert refresh.await_count == 2
 
         await api.close_connection()
         await self.disconnect(server, client)
