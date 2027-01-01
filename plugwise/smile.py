@@ -717,7 +717,10 @@ class SmileAPI(SmileData):
             f'rule[@id="{schedule_rule_id}"]/active'
         )
         is_active = rule_active is not None and rule_active.text == "true"
-        old_state = self._schedule_old_states[loc_id].get(name)
+        attached = self._domain_objects.find(
+            f'rule[@id="{schedule_rule_id}"]/contexts/context/zone/location[@id="{loc_id}"]'
+        )
+        old_state = STATE_ON if attached is not None else STATE_OFF
         return not (state == old_state and (state == STATE_OFF or is_active))
 
     def _schedule_rule_template(self, schedule_rule_id: str) -> str:
@@ -735,9 +738,7 @@ class SmileAPI(SmileData):
         """Build the schedule rule XML payload."""
         template = self._schedule_rule_template(schedule_rule_id)
         contexts = self.determine_contexts(loc_id, state, schedule_rule_id)
-        active = (
-            "<active>true</active>" if self.smile.legacy and state == STATE_ON else ""
-        )
+        active = "<active>true</active>" if state == STATE_ON else ""
         return (
             "<rules>"
             f"<rule id='{schedule_rule_id}'>"
