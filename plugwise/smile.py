@@ -46,6 +46,7 @@ from plugwise.exceptions import (
     InvalidScheduleError,
     PlugwiseError,
     PlugwiseException,
+    ResponseError,
 )
 from plugwise.helper import rule_slots
 from plugwise.schedule import check_writable, merge_days
@@ -438,7 +439,7 @@ class SmileAPI(SmileData):
             )
             try:
                 await self.call_request(RULES, method="post", data=data, retry=0)
-            except ConnectionFailedError, TimeoutError:
+            except ConnectionFailedError, TimeoutError, ResponseError:
                 # The schedule may exist, so the next lookup reads the rules again
                 self._rules_stale = True
                 raise

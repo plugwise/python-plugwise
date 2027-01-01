@@ -753,7 +753,12 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize(
-        "error", [pw_exceptions.ConnectionFailedError, TimeoutError]
+        "error",
+        [
+            pw_exceptions.ConnectionFailedError,
+            pw_exceptions.ResponseError,
+            TimeoutError,
+        ],
     )
     async def test_adam_ambiguous_create_refreshes_rules(self, error):
         """Test a create without an answer is not retried, and the next change reads the rules."""
