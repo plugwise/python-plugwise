@@ -223,7 +223,10 @@ def _has_setting(slot: ScheduleSlot) -> bool:
     heating, cooling = slot.get("heating_setpoint"), slot.get("cooling_setpoint")
     if heating is not None and cooling is not None and float(heating) > float(cooling):
         return False
-    return "preset" in slot or bool(numbers)
+    settings = frozenset(slot) - {"start", "end"}
+    return settings in POINT_SETTINGS and (
+        "preset" not in slot or slot["preset"] in SCHEDULE_PRESETS
+    )
 
 
 def _in_range(value: Any) -> bool:
