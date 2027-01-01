@@ -137,7 +137,7 @@ class SmileAPI(SmileData):
         self.smile = smile
         self.therms_with_offset_func: list[str] = []
         self._preset_lock = asyncio.Lock()
-        # One lock for creating, changing and deleting schedules, since a new name is checked against every rule
+        # Serialize schedule changes with polling publication of gateway rules
         self._schedule_lock = asyncio.Lock()
         self._rules_stale = False
 
@@ -186,24 +186,25 @@ class SmileAPI(SmileData):
 
         Any change in the connected entities will be detected immediately.
         """
-        self._zones = {}
-        self.gw_entities = {}
-        try:
-            await self.full_xml_update()
-            self.get_all_gateway_entities()
-            # Set self._cooling_enabled - required for set_temperature(),
-            # also, check for a failed data-retrieval
-            if self.heater_id != NONE:
-                heat_cooler = self.gw_entities[self.heater_id]
-                if (
-                    "binary_sensors" in heat_cooler
-                    and "cooling_enabled" in heat_cooler["binary_sensors"]
-                ):
-                    self._cooling_enabled = heat_cooler["binary_sensors"][
-                        "cooling_enabled"
-                    ]
-        except KeyError as err:
-            raise DataMissingError(f"No data: {err}") from err
+        async with self._schedule_lock:
+            self._zones = {}
+            self.gw_entities = {}
+            try:
+                await self.full_xml_update()
+                self.get_all_gateway_entities()
+                # Set self._cooling_enabled - required for set_temperature(),
+                # also, check for a failed data-retrieval
+                if self.heater_id != NONE:
+                    heat_cooler = self.gw_entities[self.heater_id]
+                    if (
+                        "binary_sensors" in heat_cooler
+                        and "cooling_enabled" in heat_cooler["binary_sensors"]
+                    ):
+                        self._cooling_enabled = heat_cooler["binary_sensors"][
+                            "cooling_enabled"
+                        ]
+            except KeyError as err:
+                raise DataMissingError(f"No data: {err}") from err
 
         return self.gw_entities
 

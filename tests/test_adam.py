@@ -726,6 +726,47 @@ class TestPlugwiseAdam(TestPlugwise):  # pylint: disable=attribute-defined-outsi
         await self.disconnect(server, client)
 
     @pytest.mark.asyncio
+    async def test_adam_poll_cannot_restore_an_old_schedule_name(self):
+        """Test that a stale poll cannot overwrite a completed schedule rename."""
+        server, api, client = await self._connect_for_schedule_writes()
+        # pylint: disable-next=protected-access
+        smile = api._smile_api
+        stale_rules = copy.deepcopy(smile._domain_objects)  # pylint: disable=protected-access
+        poll_started = asyncio.Event()
+        release_poll = asyncio.Event()
+        original_request = smile._request  # pylint: disable=protected-access
+        calls = 0
+
+        async def delayed_request(*args, **kwargs):
+            """Hold the polling read while a rename is attempted."""
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                poll_started.set()
+                await release_poll.wait()
+                return stale_rules
+            return await original_request(*args, **kwargs)
+
+        with (
+            patch.object(smile, "_request", side_effect=delayed_request),
+            patch.object(smile, "call_request"),
+        ):
+            poll = asyncio.create_task(smile.async_update())
+            await poll_started.wait()
+            rename = asyncio.create_task(smile.rename_schedule(BATHROOM_RULE, "Bad"))
+            await asyncio.wait({rename}, timeout=0.1)
+            release_poll.set()
+            await asyncio.gather(poll, rename)
+
+        rule = smile._domain_objects.find(  # pylint: disable=protected-access
+            f'rule[@id="{BATHROOM_RULE}"]'
+        )
+        assert rule.findtext("name") == "Bad"
+
+        await api.close_connection()
+        await self.disconnect(server, client)
+
+    @pytest.mark.asyncio
     @pytest.mark.parametrize("rule_stays", [True, False])
     async def test_adam_delete_survives_an_update(self, rule_stays):
         """Test a delete during which an update replaces the cached rules."""
